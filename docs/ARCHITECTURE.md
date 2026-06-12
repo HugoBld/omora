@@ -68,13 +68,13 @@ flowchart TD
 
 ### Détail de l'enrichissement par bien
 
-| Source | Données produites | Stockage |
-|--------|------------------|----------|
-| Overpass OSM | dist_school_primary_m, dist_supermarket_m, dist_tram_m, dist_park_m... (15+ distances) | Colonnes INTEGER |
-| Open-Meteo | sunshine_hours_year | NUMERIC |
-| Géoportail/BRGM | risk_flood, risk_seismic, plu_zone, noise_level_db | Colonnes typées |
-| Claude Haiku | tags_lifestyle[], buyer_profiles[], highlights[], embedding_text, description_quality_score | TEXT[] + TEXT |
-| OpenAI | Vecteur 1536 dimensions depuis embedding_text | Qdrant uniquement |
+| Source          | Données produites                                                                           | Stockage          |
+| --------------- | ------------------------------------------------------------------------------------------- | ----------------- |
+| Overpass OSM    | dist_school_primary_m, dist_supermarket_m, dist_tram_m, dist_park_m... (15+ distances)      | Colonnes INTEGER  |
+| Open-Meteo      | sunshine_hours_year                                                                         | NUMERIC           |
+| Géoportail/BRGM | risk_flood, risk_seismic, plu_zone, noise_level_db                                          | Colonnes typées   |
+| Claude Haiku    | tags_lifestyle[], buyer_profiles[], highlights[], embedding_text, description_quality_score | TEXT[] + TEXT     |
+| OpenAI          | Vecteur 1536 dimensions depuis embedding_text                                               | Qdrant uniquement |
 
 ## Workflow 2 — Flow de recherche
 
@@ -137,6 +137,7 @@ k = 60 (constante standard)
 ```
 
 Puis application des business rules :
+
 - **Exclusion** si un `must_have` manque (jardin requis absent, budget dépassé, chambres insuffisantes)
 - **Bonus multiplicatif** par `nice_to_have` présent (piscine ×1.1, parking ×1.05, calme ×1.08)
 - Tri final → **top 5** envoyé à Claude Sonnet
@@ -155,11 +156,11 @@ graph LR
     PG -.->|réindexation<br/>si besoin| QD
 ```
 
-| Store | Contenu | Usage | Jamais utilisé pour |
-|-------|---------|-------|---------------------|
-| PostgreSQL | Fiche complète ~120 colonnes | Détail d'un bien, jointures, historique, back-office | La recherche temps réel (trop lent) |
-| Typesense | Projection : champs filtrables + tags + texte | Filtres stricts, facettes, full-text | Le stockage de référence |
-| Qdrant | Vecteur 1536d + payload minimal (id, agency_id, status) | Similarité sémantique | Les filtres complexes |
+| Store      | Contenu                                                 | Usage                                                | Jamais utilisé pour                 |
+| ---------- | ------------------------------------------------------- | ---------------------------------------------------- | ----------------------------------- |
+| PostgreSQL | Fiche complète ~120 colonnes                            | Détail d'un bien, jointures, historique, back-office | La recherche temps réel (trop lent) |
+| Typesense  | Projection : champs filtrables + tags + texte           | Filtres stricts, facettes, full-text                 | Le stockage de référence            |
+| Qdrant     | Vecteur 1536d + payload minimal (id, agency_id, status) | Similarité sémantique                                | Les filtres complexes               |
 
 **Règle de cohérence** : PostgreSQL est toujours écrit en premier. Si Typesense ou Qdrant échoue, le log d'ingestion le signale et une réindexation depuis PostgreSQL répare tout (script `scripts/reindex.ts`).
 
@@ -193,20 +194,20 @@ graph TB
     end
 ```
 
-| Environnement | PostgreSQL | Autres services | Déclenchement |
-|---------------|-----------|-----------------|---------------|
-| Dev | Docker local | Docker local | manuel |
-| Staging | Supabase (projet staging) | VPS | merge sur main |
-| Production | Supabase (projet prod, pooler 6543) | VPS Hostinger | tag v*.*.* |
+| Environnement | PostgreSQL                          | Autres services | Déclenchement  |
+| ------------- | ----------------------------------- | --------------- | -------------- |
+| Dev           | Docker local                        | Docker local    | manuel         |
+| Staging       | Supabase (projet staging)           | VPS             | merge sur main |
+| Production    | Supabase (projet prod, pooler 6543) | VPS Hostinger   | tag v*.*.\*    |
 
 ## Latences cibles (mesurées par k6 à chaque gate)
 
-| Étape | Cible |
-|-------|-------|
-| Typesense | < 10ms |
-| Qdrant | < 40ms |
-| Fusion RRF | < 5ms |
-| Extraction critères (Haiku) | < 500ms |
-| Premier token streaming | < 1s |
-| P95 bout en bout | < 1.2s |
-| Pipeline ingestion | > 100 biens/min |
+| Étape                       | Cible           |
+| --------------------------- | --------------- |
+| Typesense                   | < 10ms          |
+| Qdrant                      | < 40ms          |
+| Fusion RRF                  | < 5ms           |
+| Extraction critères (Haiku) | < 500ms         |
+| Premier token streaming     | < 1s            |
+| P95 bout en bout            | < 1.2s          |
+| Pipeline ingestion          | > 100 biens/min |

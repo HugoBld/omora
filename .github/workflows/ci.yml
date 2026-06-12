@@ -1,0 +1,46 @@
+# CI — qualité vérifiée à chaque push (cf. docs/TESTING.md).
+# Évolution prévue :
+#   - PR : + test:integration (Testcontainers) + test:functional + coverage ≥ 80%
+#   - merge main : + deploy staging + test:e2e (Sprint 4)
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Lint · Typecheck · Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      # Lit la version de pnpm depuis le champ packageManager du package.json :
+      # une seule source de vérité, identique en local et en CI.
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install (lockfile strict)
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Tests unitaires
+        run: pnpm test:unit
+
+      - name: Tests fonctionnels
+        run: pnpm test:functional

@@ -1,0 +1,7 @@
+packages:
+  - 'apps/*'
+  - 'packages/*'
+# Scripts postinstall : bloqués par défaut (sécurité supply-chain),
+# autorisés au cas par cas uniquement.
+allowBuilds:
+  esbuild: true

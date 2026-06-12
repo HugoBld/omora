@@ -1,14 +1,27 @@
 // =============================================================================
-// TYPES TYPESCRIPT — Modèle de données normalisé
+// EXEMPLE DE RÉFÉRENCE — Adaptateur SeLoger XML (HORS V1, prévu V1.1)
+//
+// Ce fichier est une RÉFÉRENCE DU PATTERN adaptateur, pas du code de prod :
+// - Les types canoniques vivent dans packages/core/src/types/property.types.ts
+// - Le registry vit dans packages/ingestion/src/adapter-registry.ts
+// - L'adaptateur prioritaire V1 est wordpress_api (packages/ingestion)
+// Il n'est inclus dans aucun tsconfig : il ne compile pas, ne shippe pas.
 // =============================================================================
 
 // ─────────────────────────────────────────────────────────────────
 // Enums
 // ─────────────────────────────────────────────────────────────────
 
-export type PropertyType = 
-  | 'house' | 'apartment' | 'land' | 'commercial' 
-  | 'office' | 'garage' | 'building' | 'farm' | 'other';
+export type PropertyType =
+  | 'house'
+  | 'apartment'
+  | 'land'
+  | 'commercial'
+  | 'office'
+  | 'garage'
+  | 'building'
+  | 'farm'
+  | 'other';
 
 export type TransactionType = 'sale' | 'rental' | 'rental_season' | 'viager';
 
@@ -16,20 +29,48 @@ export type PropertyStatus = 'active' | 'under_offer' | 'sold' | 'suspended' | '
 
 export type DpeClass = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G';
 
-export type SourceType = 
-  | 'seloger_xml' | 'logic_immo_xml' | 'apimo_api' | 'hektor_xml'
-  | 'ubiflow_xml' | 'proprio_api' | 'proprio_json' | 'proprio_csv'
-  | 'webhook' | 'manual' | 'scraping';
+export type SourceType =
+  | 'seloger_xml'
+  | 'logic_immo_xml'
+  | 'apimo_api'
+  | 'hektor_xml'
+  | 'ubiflow_xml'
+  | 'proprio_api'
+  | 'proprio_json'
+  | 'proprio_csv'
+  | 'webhook'
+  | 'manual'
+  | 'scraping';
 
-export type LifestyleTag = 
-  | 'famille' | 'chien' | 'jardin' | 'piscine' | 'télétravail'
-  | 'lumineux' | 'calme' | 'proche_école' | 'proche_transports'
-  | 'vue_dégagée' | 'plein_sud' | 'investissement' | 'coup_de_coeur'
-  | 'prestige' | 'atypique' | 'rénovation' | 'neuf' | 'colocation';
+export type LifestyleTag =
+  | 'famille'
+  | 'chien'
+  | 'jardin'
+  | 'piscine'
+  | 'télétravail'
+  | 'lumineux'
+  | 'calme'
+  | 'proche_école'
+  | 'proche_transports'
+  | 'vue_dégagée'
+  | 'plein_sud'
+  | 'investissement'
+  | 'coup_de_coeur'
+  | 'prestige'
+  | 'atypique'
+  | 'rénovation'
+  | 'neuf'
+  | 'colocation';
 
 export type BuyerProfile =
-  | 'young_couple' | 'family' | 'retiree' | 'investor' 
-  | 'student' | 'professional' | 'expat' | 'second_home';
+  | 'young_couple'
+  | 'family'
+  | 'retiree'
+  | 'investor'
+  | 'student'
+  | 'professional'
+  | 'expat'
+  | 'second_home';
 
 // ─────────────────────────────────────────────────────────────────
 // Modèle principal — Property
@@ -98,7 +139,7 @@ export interface Property {
   condition?: 'new' | 'excellent' | 'good' | 'fair' | 'renovation' | 'ruin';
   orientation?: string[];
   view?: string[];
-  
+
   // Équipements booléens
   hasGarden: boolean;
   hasTerrace: boolean;
@@ -121,7 +162,7 @@ export interface Property {
   dpeEnergyValue?: number;
   dpeGesClass?: DpeClass;
   dpeGesValue?: number;
-  
+
   // Diagnostics risques
   riskFlood: boolean;
   riskSeismic?: number;
@@ -205,21 +246,42 @@ export interface RawPropertyPayload {
  */
 export interface SourceAdapter {
   sourceType: SourceType;
-  
+
   /**
    * Parse et normalise le payload brut vers le modèle Property unifié.
    * Doit être idempotent et ne jamais planter sur des données manquantes.
    */
-  normalize(raw: RawPropertyPayload): Omit<Property, 
+  normalize(raw: RawPropertyPayload): Omit<
+    Property,
     // Ces champs sont calculés APRÈS normalisation (enrichissement géo + IA)
-    | 'id' | 'geoEnrichedAt' | 'aiEnrichedAt' | 'tagsLifestyle' 
-    | 'buyerProfiles' | 'highlights' | 'embeddingText'
-    | 'distSchoolPrimaryM' | 'distSchoolNurseryM' | 'distSupermarketM'
-    | 'distPharmacyM' | 'distParkM' | 'distPlaygroundM'
-    | 'distBusM' | 'distTramM' | 'distMetroM' | 'distTrainM'
-    | 'distCityCenterM' | 'distSeaM' | 'sunshineHoursYear'
-    | 'walkabilityScore' | 'noiseLevelDb' | 'aiEstimatedStyle' | 'aiLifestyleMatch'
-    | 'descriptionQualityScore' | 'firstSeenAt' | 'lastSeenAt' | 'updatedAt'
+    | 'id'
+    | 'geoEnrichedAt'
+    | 'aiEnrichedAt'
+    | 'tagsLifestyle'
+    | 'buyerProfiles'
+    | 'highlights'
+    | 'embeddingText'
+    | 'distSchoolPrimaryM'
+    | 'distSchoolNurseryM'
+    | 'distSupermarketM'
+    | 'distPharmacyM'
+    | 'distParkM'
+    | 'distPlaygroundM'
+    | 'distBusM'
+    | 'distTramM'
+    | 'distMetroM'
+    | 'distTrainM'
+    | 'distCityCenterM'
+    | 'distSeaM'
+    | 'sunshineHoursYear'
+    | 'walkabilityScore'
+    | 'noiseLevelDb'
+    | 'aiEstimatedStyle'
+    | 'aiLifestyleMatch'
+    | 'descriptionQualityScore'
+    | 'firstSeenAt'
+    | 'lastSeenAt'
+    | 'updatedAt'
   >;
 
   /**
@@ -288,29 +350,29 @@ export class SeLogerXmlAdapter implements SourceAdapter {
       orientation: d.Exposition ? [this._mapOrientation(d.Exposition)] : [],
       view: [],
 
-      hasGarden:        d.Jardin === '1',
-      hasTerrace:       d.Terrasse === '1',
-      hasBalcony:       d.Balcon === '1',
-      hasPool:          d.Piscine === '1',
-      hasGarage:        d.Garage === '1',
-      hasParking:       d.Parking === '1',
-      hasCellar:        d.Cave === '1',
-      hasElevator:      d.Ascenseur === '1',
+      hasGarden: d.Jardin === '1',
+      hasTerrace: d.Terrasse === '1',
+      hasBalcony: d.Balcon === '1',
+      hasPool: d.Piscine === '1',
+      hasGarage: d.Garage === '1',
+      hasParking: d.Parking === '1',
+      hasCellar: d.Cave === '1',
+      hasElevator: d.Ascenseur === '1',
       hasAirConditioning: d.Climatisation === '1',
-      hasFireplace:     d.Cheminee === '1',
-      petsAllowed:      d.AnimauxAcceptes === '1' ? true : d.AnimauxAcceptes === '0' ? false : undefined,
-      kitchenType:      undefined,
-      kitchenEquipped:  d.CuisineEquipee === '1',
-      heatingEnergy:    this._mapHeatingEnergy(d.TypeChauffage),
-      heatingMode:      undefined,
+      hasFireplace: d.Cheminee === '1',
+      petsAllowed: d.AnimauxAcceptes === '1' ? true : d.AnimauxAcceptes === '0' ? false : undefined,
+      kitchenType: undefined,
+      kitchenEquipped: d.CuisineEquipee === '1',
+      heatingEnergy: this._mapHeatingEnergy(d.TypeChauffage),
+      heatingMode: undefined,
 
       dpeEnergyClass: this._mapDpe(d.ClasseEnergie) as DpeClass | undefined,
       dpeEnergyValue: d.ValeurConso ? parseFloat(d.ValeurConso) : undefined,
-      dpeGesClass:    this._mapDpe(d.ClasseGES) as DpeClass | undefined,
-      dpeGesValue:    d.ValeurGES ? parseFloat(d.ValeurGES) : undefined,
-      riskFlood:      false,
+      dpeGesClass: this._mapDpe(d.ClasseGES) as DpeClass | undefined,
+      dpeGesValue: d.ValeurGES ? parseFloat(d.ValeurGES) : undefined,
+      riskFlood: false,
 
-      isCoproperty:   d.Copropriete === '1',
+      isCoproperty: d.Copropriete === '1',
       copropertyCharges: d.ChargesCopro ? parseFloat(d.ChargesCopro) : undefined,
       propertyTaxAnnual: d.TaxeFonciere ? parseFloat(d.TaxeFonciere) : undefined,
 
@@ -326,20 +388,21 @@ export class SeLogerXmlAdapter implements SourceAdapter {
   }
 
   computeHash(raw: RawPropertyPayload): string {
-    return crypto
-      .createHash('md5')
-      .update(JSON.stringify(raw.rawData))
-      .digest('hex');
+    return crypto.createHash('md5').update(JSON.stringify(raw.rawData)).digest('hex');
   }
 
   extractExternalIds(batchPayload: any[]): string[] {
-    return batchPayload.map(d => String(d.IdAnnonce ?? d.id));
+    return batchPayload.map((d) => String(d.IdAnnonce ?? d.id));
   }
 
   private _mapPropertyType(type: string): PropertyType {
     const map: Record<string, PropertyType> = {
-      '1': 'house', '2': 'apartment', '3': 'land',
-      '5': 'commercial', '6': 'garage', '7': 'office',
+      '1': 'house',
+      '2': 'apartment',
+      '3': 'land',
+      '5': 'commercial',
+      '6': 'garage',
+      '7': 'office',
     };
     return map[type] ?? 'other';
   }
@@ -349,20 +412,23 @@ export class SeLogerXmlAdapter implements SourceAdapter {
   }
 
   private _mapOrientation(val: string): string {
-    const map: Record<string, string> = { 'S': 'south', 'N': 'north', 'E': 'east', 'O': 'west' };
+    const map: Record<string, string> = { S: 'south', N: 'north', E: 'east', O: 'west' };
     return map[val] ?? val;
   }
 
   private _mapHeatingEnergy(type: string): string | undefined {
     const map: Record<string, string> = {
-      'Gaz': 'gas', 'Electrique': 'electric', 'Fioul': 'oil',
-      'Bois': 'wood', 'PAC': 'heat_pump',
+      Gaz: 'gas',
+      Electrique: 'electric',
+      Fioul: 'oil',
+      Bois: 'wood',
+      PAC: 'heat_pump',
     };
     return map[type];
   }
 
   private _mapDpe(val: string): string | undefined {
-    return ['A','B','C','D','E','F','G'].includes(val) ? val : undefined;
+    return ['A', 'B', 'C', 'D', 'E', 'F', 'G'].includes(val) ? val : undefined;
   }
 
   private _mapPhotos(photos: any): PropertyPhoto[] {

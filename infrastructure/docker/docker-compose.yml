@@ -1,0 +1,79 @@
+# ─────────────────────────────────────────────────────────────────
+# Environnement de DEV local — les 4 stores du moteur de recherche.
+# Démarrage : pnpm docker:up  (= docker compose up -d --wait)
+#
+# Règles :
+# - Images ÉPINGLÉES (jamais :latest) → un `docker compose pull` ne peut
+#   pas casser l'environnement d'un dev ou du CI sans décision explicite.
+# - Ports bindés sur 127.0.0.1 uniquement → rien d'exposé sur le réseau local.
+# - Healthchecks partout → `--wait` ne rend la main que quand tout est prêt.
+# - Identifiants de dev volontairement triviaux : JAMAIS réutilisés ailleurs.
+# ─────────────────────────────────────────────────────────────────
+
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    container_name: immo_postgres
+    environment:
+      POSTGRES_USER: immo
+      POSTGRES_PASSWORD: localonly
+      POSTGRES_DB: immo_dev
+    ports:
+      - '127.0.0.1:5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U immo -d immo_dev']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+
+  typesense:
+    image: typesense/typesense:27.0
+    container_name: immo_typesense
+    command: '--data-dir /data --api-key=dev_key --enable-cors'
+    ports:
+      - '127.0.0.1:8108:8108'
+    volumes:
+      - typesense_data:/data
+    healthcheck:
+      # L'image ne contient pas curl : test TCP via bash /dev/tcp.
+      test: ['CMD-SHELL', "bash -c ':> /dev/tcp/localhost/8108' || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+
+  qdrant:
+    image: qdrant/qdrant:v1.12.1
+    container_name: immo_qdrant
+    ports:
+      - '127.0.0.1:6333:6333' # REST
+      - '127.0.0.1:6334:6334' # gRPC
+    volumes:
+      - qdrant_data:/qdrant/storage
+    healthcheck:
+      test: ['CMD-SHELL', "bash -c ':> /dev/tcp/localhost/6333' || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+
+  redis:
+    image: redis:7-alpine
+    container_name: immo_redis
+    ports:
+      - '127.0.0.1:6379:6379'
+    # Pas de volume : Redis ne porte que du cache (TTL 5min) et des sessions,
+    # données reconstructibles — un restart repart proprement de zéro.
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+volumes:
+  pgdata:
+  typesense_data:
+  qdrant_data:

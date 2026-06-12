@@ -20,15 +20,18 @@ Moteur de recherche conversationnel IA embarquable sur les sites d'agences immob
 ## Architecture
 
 ### Principe fondamental
+
 Tout le travail lourd se fait à l'INGESTION, jamais à la recherche. Quand l'utilisateur cherche, tout est déjà calculé, enrichi et indexé.
 
 ### Les 3 stores (un bien vit aux 3 endroits)
+
 - **PostgreSQL (Supabase)** : source de vérité complète. Schéma normalisé ~120 colonnes. PostGIS pour le géo.
 - **Typesense** : index full-text BM25 allégé. Filtres stricts (budget, pièces, ville, tags). Répond < 10ms.
 - **Qdrant** : vecteurs 1536 dim (text-embedding-3-small). Recherche sémantique cosine. Répond < 40ms.
 - **Redis** : cache requêtes (TTL 5min) + sessions conversation.
 
 ### Flow de recherche (latence cible P95 < 1.2s)
+
 1. Message utilisateur → widget → API (SSE ouvert)
 2. Claude Haiku extrait les critères → JSON `{must_have, nice_to_have, rayon_geo}` (~300ms)
 3. Typesense (filtres stricts) + Qdrant (similarité sémantique) en PARALLÈLE (~40ms)
@@ -36,6 +39,7 @@ Tout le travail lourd se fait à l'INGESTION, jamais à la recherche. Quand l'ut
 5. Claude Sonnet génère la réponse en streaming avec les 5 biens en contexte compact (< 500 tokens de biens)
 
 ### Pipeline d'ingestion
+
 1. Source (WordPress REST API en priorité V1) → adaptateur normalise vers le schéma unifié
 2. Géocodage via API Adresse data.gouv.fr si pas de lat/lng
 3. Enrichissement géo en parallèle (~200ms) : Overpass OSM (écoles, commerces, transports), Open-Meteo (ensoleillement), Géoportail/BRGM (risques)
@@ -85,6 +89,7 @@ immo-ai-search/
 Le schéma complet est dans `infrastructure/migrations/001_initial_schema.sql`. Tables : `agencies` (tenants), `ingestion_sources`, `properties` (~120 colonnes), `property_price_history`, `ingestion_logs`, `conversations`.
 
 Règles de design :
+
 1. **Colonnes scalaires + index dédiés pour tout ce qui est filtré** (has_garden, price, rooms_bedrooms...). JAMAIS de JSONB pour les champs de recherche.
 2. **JSONB uniquement** pour : photos, widget_config, raw_payload (debug/replay), ai_lifestyle_match.
 3. **Tableaux PostgreSQL natifs + index GIN** pour les tags : tags_lifestyle TEXT[], buyer_profiles TEXT[].
@@ -94,6 +99,7 @@ Règles de design :
 ## Multi-source — pattern Adaptateur
 
 Chaque source implémente l'interface `SourceAdapter` (dans packages/ingestion) :
+
 - `normalize(raw)` → Property normalisée (méthode principale)
 - `computeHash(raw)` → hash MD5 stable pour déduplication
 - `extractExternalIds(batch)` → détection des biens disparus (à archiver)
@@ -107,6 +113,8 @@ Ajouter une source = nouvelle classe + enregistrement dans le `SourceAdapterRegi
 - Une agence = un tenant = une API key unique (widget)
 - Isolation STRICTE : toute requête est filtrée par agency_id. Une agence ne doit JAMAIS voir les biens d'une autre. Tests de sécurité dédiés obligatoires.
 - Rate limiting par agence via Redis.
+- Défense en profondeur : Row Level Security (RLS) PostgreSQL sur les tables tenant — même une requête buggée sans filtre agency_id ne peut pas fuiter de données (migration dédiée, Sprint 0 avec packages/db).
+- **Onboarding manuel en V1** : pas d'inscription publique. Le client signe un contrat, l'opérateur crée le tenant (script/CLI `create-agency` : agence + clé API + config source), configure l'ingestion et transmet le snippet widget. Le self-service complet est V2.
 
 ## Conventions de code
 
@@ -120,6 +128,7 @@ Ajouter une source = nouvelle classe + enregistrement dans le `SourceAdapterRegi
 ## Tests — Test Gates obligatoires
 
 Chaque sprint se termine par un Test Gate 100% vert avant d'ouvrir le suivant :
+
 1. **Unitaires** (Vitest) — logique pure, < 30s, à chaque commit
 2. **Intégration** (Vitest + Testcontainers + MSW) — vrais services, APIs mockées, à chaque PR
 3. **Fonctionnels** (Supertest) — endpoints HTTP réels
@@ -131,20 +140,20 @@ Scripts : `pnpm test:unit`, `pnpm test:integration`, `pnpm test:functional`, `pn
 
 ## Roadmap — 6 sprints de 2 semaines
 
-| Sprint | Objectif | Démo de validation |
-|--------|----------|-------------------|
-| 0 (S1-2) | Setup + pipeline ingestion WordPress | Bien WordPress → 3 stores enrichi |
-| 1 (S3-4) | Recherche hybride + RRF | POST /search → top 5 pertinent < 100ms |
-| 2 (S5-6) | Agent conversationnel + streaming SSE | Conversation complète < 1.2s P95 |
-| 3 (S7-8) | Widget embarquable + multi-tenant | Widget live dans page HTML, isolation testée |
-| 4 (S9-10) | Déploiement prod VPS + agence pilote | Prod HTTPS, monitoring, agence réelle |
-| 5 (S11-12) | Stripe + self-service + lancement | Parcours autonome < 30 min |
+| Sprint     | Objectif                              | Démo de validation                           |
+| ---------- | ------------------------------------- | -------------------------------------------- |
+| 0 (S1-2)   | Setup + pipeline ingestion WordPress  | Bien WordPress → 3 stores enrichi            |
+| 1 (S3-4)   | Recherche hybride + RRF               | POST /search → top 5 pertinent < 100ms       |
+| 2 (S5-6)   | Agent conversationnel + streaming SSE | Conversation complète < 1.2s P95             |
+| 3 (S7-8)   | Widget embarquable + multi-tenant     | Widget live dans page HTML, isolation testée |
+| 4 (S9-10)  | Déploiement prod VPS + agence pilote  | Prod HTTPS, monitoring, agence réelle        |
+| 5 (S11-12) | Facturation + outillage onboarding    | Onboarding opérateur complet < 30 min        |
 
 ## Périmètre V1 — discipline stricte
 
-DANS la V1 : ingestion WordPress/CSV/manuel, enrichissement géo+LLM, recherche hybride, agent streaming, widget 2 lignes, multi-tenant, Stripe 2 plans, back-office minimal.
+DANS la V1 : ingestion WordPress/CSV/manuel, enrichissement géo+LLM, recherche hybride, agent streaming, widget 2 lignes, multi-tenant, facturation Stripe (invoicing, 2 plans), outillage onboarding opérateur (CLI), back-office minimal orienté opérateur.
 
-HORS V1 (ne pas développer même si tentant) : adaptateurs SeLoger/Apimo (V1.1), dashboard analytics (V1.1), carte interactive (V1.1), alertes email (V1.2), estimation IA (V2), multilingue (V2).
+HORS V1 (ne pas développer même si tentant) : portail self-service + checkout Stripe (V2), adaptateurs SeLoger/Apimo (V1.1), dashboard analytics (V1.1), carte interactive (V1.1), alertes email (V1.2), estimation IA (V2), multilingue (V2).
 
 Règle : une fonctionnalité entre en V1 seulement si elle est indispensable pour qu'une agence PAIE.
 

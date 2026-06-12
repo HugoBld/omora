@@ -16,14 +16,16 @@
 ## Tâches dans l'ordre
 
 ### Semaine 1 — Setup
+
 1. Init monorepo pnpm workspaces : `apps/api`, `packages/{core,db,search,ingestion,ai,geo}` (apps/widget et apps/admin viendront aux sprints 3 et 5)
 2. tsconfig strict partagé, ESLint + Prettier, Husky pre-commit (lint + typecheck)
 3. `infrastructure/docker/docker-compose.yml` : postgres (postgis/postgis:16-3.4), typesense:27.0, qdrant:latest, redis:7-alpine — avec healthchecks et volumes
-4. `packages/db` : client postgres.js, runner de migrations (lit infrastructure/migrations/*.sql dans l'ordre), CRUD properties (upsert par source_id+external_id avec détection source_hash)
+4. `packages/db` : client postgres.js, runner de migrations (lit infrastructure/migrations/\*.sql dans l'ordre), CRUD properties (upsert par source_id+external_id avec détection source_hash)
 5. `packages/core` : reprendre property.types.ts, ajouter schémas Zod de validation
 6. CI GitHub Actions : lint + typecheck + test:unit sur chaque push
 
 ### Semaine 2 — Pipeline
+
 7. `packages/geo` : 3 clients (Overpass OSM, Open-Meteo, Géoportail) avec appels parallèles, timeout 5s, fallback null. Mocks MSW avec fixtures réelles.
 8. `packages/ai` : wrapper Claude (enrichissement ingestion : tags, profils, highlights, embedding_text) + wrapper OpenAI embeddings. Mocks MSW.
 9. `packages/ingestion` : adaptateur `wordpress_api` (PRIORITÉ — voir spec dans CLAUDE.md section Multi-source) + orchestrateur pipeline complet

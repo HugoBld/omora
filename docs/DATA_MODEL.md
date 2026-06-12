@@ -76,6 +76,7 @@ erDiagram
 ## Les 5 règles de design du schéma
 
 ### 1. Colonnes scalaires + index pour tout ce qui est filtré
+
 ```sql
 -- ✅ Comme ça
 has_garden    BOOLEAN,
@@ -88,18 +89,22 @@ characteristics JSONB  -- {"has_garden": true, "price": 350000}
 ```
 
 ### 2. JSONB uniquement pour le non-filtré
+
 `photos`, `widget_config`, `raw_payload` (replay du pipeline en cas de bug), `ai_lifestyle_match`.
 
 ### 3. Tableaux natifs + index GIN pour les tags
+
 ```sql
 tags_lifestyle  TEXT[]  -- ['famille','jardin','chien']
 -- WHERE 'famille' = ANY(tags_lifestyle) → instantané avec GIN
 ```
 
 ### 4. Distances géo en colonnes INTEGER séparées
+
 `dist_school_primary_m`, `dist_tram_m`, `dist_supermarket_m`... → permet les index partiels (`WHERE dist_school_primary_m < 500`) impossibles avec du JSONB.
 
 ### 5. Déduplication par source
+
 `UNIQUE(source_id, external_id)` + `source_hash` MD5 du payload brut. Hash inchangé au sync = aucun retraitement (95% d'économie sur les syncs quotidiens).
 
 ## Adaptateur source — le pattern
@@ -140,18 +145,18 @@ Ajouter une source = nouvelle classe + `registry.register()`. **Le schéma SQL n
 
 ## Adaptateur WordPress — spécification V1
 
-| Aspect | Détail |
-|--------|--------|
-| Endpoint | `GET {base_url}/wp-json/wp/v2/{post_type}` — post_type selon plugin : `property` (Houzez), `estate_property` (WP Residence), `listing`... |
-| Découverte | `curl {base_url}/wp-json/wp/v2/types` liste les post types disponibles |
-| Pagination | `?per_page=100&page=N` · headers `X-WP-Total` / `X-WP-TotalPages` |
-| Sync incrémental | `?modified_after=2026-06-01T00:00:00` après le premier import complet |
-| Meta fields | Selon plugin : dans `meta`, via `?_embed`, ou endpoint ACF `/wp-json/acf/v3/` |
-| field_mapping | Configurable par source dans `ingestion_sources.config` + presets plugins courants |
-| Photos | `featured_media` (id) résolu via `/wp-json/wp/v2/media/{id}` + galeries meta |
-| Auth | API publique : aucune. Sinon Application Passwords (Basic Auth, natif WP 5.6+) |
-| Hash | Basé sur le champ `modified` WordPress + hash contenu |
-| Biens disparus | Présent en base mais absent de l'API ou status ≠ publish → archivage auto |
+| Aspect           | Détail                                                                                                                                    |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Endpoint         | `GET {base_url}/wp-json/wp/v2/{post_type}` — post_type selon plugin : `property` (Houzez), `estate_property` (WP Residence), `listing`... |
+| Découverte       | `curl {base_url}/wp-json/wp/v2/types` liste les post types disponibles                                                                    |
+| Pagination       | `?per_page=100&page=N` · headers `X-WP-Total` / `X-WP-TotalPages`                                                                         |
+| Sync incrémental | `?modified_after=2026-06-01T00:00:00` après le premier import complet                                                                     |
+| Meta fields      | Selon plugin : dans `meta`, via `?_embed`, ou endpoint ACF `/wp-json/acf/v3/`                                                             |
+| field_mapping    | Configurable par source dans `ingestion_sources.config` + presets plugins courants                                                        |
+| Photos           | `featured_media` (id) résolu via `/wp-json/wp/v2/media/{id}` + galeries meta                                                              |
+| Auth             | API publique : aucune. Sinon Application Passwords (Basic Auth, natif WP 5.6+)                                                            |
+| Hash             | Basé sur le champ `modified` WordPress + hash contenu                                                                                     |
+| Biens disparus   | Présent en base mais absent de l'API ou status ≠ publish → archivage auto                                                                 |
 
 ### Config type dans ingestion_sources.config
 
@@ -173,14 +178,15 @@ Ajouter une source = nouvelle classe + `registry.register()`. **Le schéma SQL n
 ## Vue v_active_properties — scores précalculés
 
 La vue expose des scores dérivés calculés à la lecture (modifiable sans toucher aux données) :
+
 - `sunshine_score` (0-100) depuis sunshine_hours_year
 - `family_score` (0-100) : jardin +25, 3+ chambres +25, école < 500m +25, aire de jeux +15, animaux OK +10
 - `building_age` depuis construction_year
 
 ## Triggers automatiques
 
-| Trigger | Action |
-|---------|--------|
+| Trigger             | Action                                                         |
+| ------------------- | -------------------------------------------------------------- |
 | `trg_price_per_sqm` | Recalcule price_per_sqm à chaque changement de prix ou surface |
 | `trg_price_history` | Insère dans property_price_history à chaque changement de prix |
-| `trg_updated_*` | Met à jour updated_at automatiquement |
+| `trg_updated_*`     | Met à jour updated_at automatiquement                          |
