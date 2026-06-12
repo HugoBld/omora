@@ -1,0 +1,86 @@
+<svg width="100%" viewBox="0 0 680 540" role="img" xmlns="http://www.w3.org/2000/svg">
+  <title>Les trois sources d'enrichissement d'un bien immobilier</title>
+  <desc>Diagramme montrant les trois sources : données brutes de l'agence, enrichissement géographique automatique, et inférence IA</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <style>
+      text { font-family: sans-serif; fill: #1a1a1a; }
+      .th { font-size: 14px; font-weight: 600; }
+      .ts { font-size: 12px; fill: #444; }
+      .arr { stroke: #666; stroke-width: 1.5; fill: none; }
+    </style>
+  </defs>
+
+  <!-- Source 1 -->
+  <rect x="40" y="30" width="180" height="220" rx="10" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+  <text class="th" x="130" y="56" text-anchor="middle" fill="#3C3489">Données agence</text>
+  <text class="ts" x="130" y="74" text-anchor="middle">Ce que l'agence fournit</text>
+  <text class="ts" x="58" y="100">· Prix, surface, pièces</text>
+  <text class="ts" x="58" y="118">· Adresse exacte</text>
+  <text class="ts" x="58" y="136">· Photos</text>
+  <text class="ts" x="58" y="154">· Texte descriptif libre</text>
+  <text class="ts" x="58" y="172">· DPE, diagnostics</text>
+  <text class="ts" x="58" y="190">· Charges, taxe foncière</text>
+  <text class="ts" x="58" y="208">· Type bien, étage</text>
+  <text class="ts" x="58" y="226">· Ref interne, date</text>
+
+  <!-- Source 2 -->
+  <rect x="250" y="30" width="180" height="220" rx="10" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.8"/>
+  <text class="th" x="340" y="56" text-anchor="middle" fill="#085041">Enrichissement géo</text>
+  <text class="ts" x="340" y="74" text-anchor="middle">APIs tierces automatiques</text>
+  <text class="ts" x="268" y="100">· Écoles (OSM / data.gouv)</text>
+  <text class="ts" x="268" y="118">· Transports GTFS</text>
+  <text class="ts" x="268" y="136">· Commerces, parcs</text>
+  <text class="ts" x="268" y="154">· Score walkability</text>
+  <text class="ts" x="268" y="172">· Risques inondation…</text>
+  <text class="ts" x="268" y="190">· Météo / ensoleillement</text>
+  <text class="ts" x="268" y="208">· Zonage PLU</text>
+  <text class="ts" x="268" y="226">· Niveau sonore moyen</text>
+
+  <!-- Source 3 -->
+  <rect x="460" y="30" width="180" height="220" rx="10" fill="#FAEEDA" stroke="#854F0B" stroke-width="0.8"/>
+  <text class="th" x="550" y="56" text-anchor="middle" fill="#633806">Inférence IA</text>
+  <text class="ts" x="550" y="74" text-anchor="middle">Générée à l'ingestion</text>
+  <text class="ts" x="478" y="100">· Tags lifestyle</text>
+  <text class="ts" x="478" y="118">· Points forts résumés</text>
+  <text class="ts" x="478" y="136">· Profils acheteurs cibles</text>
+  <text class="ts" x="478" y="154">· Score luminosité estimé</text>
+  <text class="ts" x="478" y="172">· Potentiel rénovation</text>
+  <text class="ts" x="478" y="190">· Ambiance quartier</text>
+  <text class="ts" x="478" y="208">· Embedding vectoriel</text>
+  <text class="ts" x="478" y="226">· Qualité du descriptif</text>
+
+  <!-- Arrows down -->
+  <line x1="130" y1="252" x2="130" y2="295" class="arr" marker-end="url(#arrow)"/>
+  <line x1="340" y1="252" x2="340" y2="295" class="arr" marker-end="url(#arrow)"/>
+  <line x1="550" y1="252" x2="550" y2="295" class="arr" marker-end="url(#arrow)"/>
+
+  <!-- Fusion box -->
+  <rect x="40" y="297" width="600" height="58" rx="10" fill="#FAECE7" stroke="#993C1D" stroke-width="0.8"/>
+  <text class="th" x="340" y="322" text-anchor="middle" fill="#712B13">Fiche bien enrichie — JSON unifié</text>
+  <text class="ts" x="340" y="342" text-anchor="middle">Stockée PostgreSQL · Indexée Typesense · Vectorisée Qdrant</text>
+
+  <!-- Arrow down -->
+  <line x1="340" y1="357" x2="340" y2="385" class="arr" marker-end="url(#arrow)"/>
+
+  <!-- Search layer -->
+  <rect x="40" y="387" width="600" height="120" rx="10" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.8"/>
+  <text class="th" x="340" y="410" text-anchor="middle" fill="#2C2C2A">Moteur de recherche hybride</text>
+
+  <rect x="58" y="420" width="170" height="72" rx="8" fill="#e8e6df" stroke="#888780" stroke-width="0.6"/>
+  <text class="th" x="143" y="442" text-anchor="middle" fill="#2C2C2A">Filtres stricts</text>
+  <text class="ts" x="143" y="460" text-anchor="middle">BM25 / SQL</text>
+  <text class="ts" x="143" y="478" text-anchor="middle">budget, pièces, ville</text>
+
+  <rect x="255" y="420" width="170" height="72" rx="8" fill="#e8e6df" stroke="#888780" stroke-width="0.6"/>
+  <text class="th" x="340" y="442" text-anchor="middle" fill="#2C2C2A">Recherche sémantique</text>
+  <text class="ts" x="340" y="460" text-anchor="middle">Vecteurs + cosine</text>
+  <text class="ts" x="340" y="478" text-anchor="middle">"lumineux", "avec âme"</text>
+
+  <rect x="452" y="420" width="170" height="72" rx="8" fill="#e8e6df" stroke="#888780" stroke-width="0.6"/>
+  <text class="th" x="537" y="442" text-anchor="middle" fill="#2C2C2A">Tags lifestyle</text>
+  <text class="ts" x="537" y="460" text-anchor="middle">Facettes booléennes</text>
+  <text class="ts" x="537" y="478" text-anchor="middle">famille, chien, jardin</text>
+</svg>

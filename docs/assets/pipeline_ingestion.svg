@@ -1,0 +1,95 @@
+<svg width="100%" viewBox="0 0 680 700" role="img" xmlns="http://www.w3.org/2000/svg">
+  <title>Pipeline d'ingestion d'un bien immobilier</title>
+  <desc>Flux de transformation d'un export agence vers une fiche enrichie multi-stockages</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <style>
+      text { font-family: sans-serif; }
+      .th { font-size: 14px; font-weight: 600; fill: #1a1a1a; }
+      .ts { font-size: 12px; fill: #555; }
+      .tsh { font-size: 12px; fill: #888; }
+      .arr { stroke: #888; stroke-width: 1.4; fill: none; }
+      .arr-bold { stroke: #444; stroke-width: 2; fill: none; }
+      .badge { font-size: 11px; font-weight: 600; }
+    </style>
+  </defs>
+
+  <!-- STEP 1: Export agence -->
+  <rect x="40" y="30" width="600" height="62" rx="10" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+  <text class="th" x="340" y="55" text-anchor="middle" fill="#3C3489">① Export brut de l'agence</text>
+  <text class="ts" x="340" y="75" text-anchor="middle">Fichier XML/JSON (format SeLoger, Logic Immo, Apimo…) · Webhook · Scraping · API proprio</text>
+
+  <line x1="340" y1="94" x2="340" y2="122" class="arr" marker-end="url(#arrow)" stroke-width="1.5" stroke="#888"/>
+
+  <!-- STEP 2: Normalisation -->
+  <rect x="40" y="124" width="600" height="62" rx="10" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.8"/>
+  <text class="th" x="340" y="149" text-anchor="middle" fill="#085041">② Normalisation (parser maison)</text>
+  <text class="ts" x="340" y="169" text-anchor="middle">Mapping vers schéma unifié · Nettoyage · Géocodage adresse → lat/lng · Déduplication</text>
+
+  <line x1="340" y1="188" x2="340" y2="216" class="arr" marker-end="url(#arrow)" stroke-width="1.5" stroke="#888"/>
+
+  <!-- STEP 3: Enrichissement géo (3 appels parallèles) -->
+  <rect x="40" y="218" width="600" height="100" rx="10" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.8"/>
+  <text class="th" x="340" y="242" text-anchor="middle" fill="#085041">③ Enrichissement géographique (appels parallèles, ~200ms)</text>
+
+  <rect x="58" y="254" width="168" height="52" rx="7" fill="#9FE1CB" stroke="#0F6E56" stroke-width="0.5"/>
+  <text class="badge" x="142" y="274" text-anchor="middle" fill="#04342C">Overpass API (OSM)</text>
+  <text class="ts" x="142" y="292" text-anchor="middle" fill="#085041">écoles, parcs, commerces</text>
+
+  <rect x="256" y="254" width="168" height="52" rx="7" fill="#9FE1CB" stroke="#0F6E56" stroke-width="0.5"/>
+  <text class="badge" x="340" y="274" text-anchor="middle" fill="#04342C">Open-Meteo</text>
+  <text class="ts" x="340" y="292" text-anchor="middle" fill="#085041">ensoleillement, météo</text>
+
+  <rect x="454" y="254" width="168" height="52" rx="7" fill="#9FE1CB" stroke="#0F6E56" stroke-width="0.5"/>
+  <text class="badge" x="538" y="274" text-anchor="middle" fill="#04342C">Géoportail / BRGM</text>
+  <text class="ts" x="538" y="292" text-anchor="middle" fill="#085041">risques, zonage PLU</text>
+
+  <line x1="340" y1="320" x2="340" y2="348" class="arr" marker-end="url(#arrow)" stroke-width="1.5" stroke="#888"/>
+
+  <!-- STEP 4: LLM enrichissement -->
+  <rect x="40" y="350" width="600" height="82" rx="10" fill="#FAEEDA" stroke="#854F0B" stroke-width="0.8"/>
+  <text class="th" x="340" y="374" text-anchor="middle" fill="#633806">④ Inférence LLM — 1 seul appel à l'ingestion</text>
+  <text class="ts" x="340" y="394" text-anchor="middle">Input : données brutes + données géo</text>
+  <text class="ts" x="340" y="412" text-anchor="middle">Output : tags lifestyle · profils cibles · points forts · texte enrichi pour embedding</text>
+
+  <line x1="340" y1="434" x2="340" y2="460" class="arr" marker-end="url(#arrow)" stroke-width="1.5" stroke="#888"/>
+
+  <!-- STEP 5: Stockage en 3 endroits -->
+  <rect x="40" y="462" width="600" height="50" rx="10" fill="#FAECE7" stroke="#993C1D" stroke-width="0.8"/>
+  <text class="th" x="340" y="487" text-anchor="middle" fill="#712B13">⑤ Dispatch vers 3 stockages (en parallèle)</text>
+  <text class="ts" x="340" y="503" text-anchor="middle">Le même bien vit à 3 endroits, chacun optimisé pour un usage différent</text>
+
+  <!-- 3 storage boxes -->
+  <line x1="160" y1="514" x2="160" y2="542" class="arr" marker-end="url(#arrow)" stroke-width="1.3" stroke="#666"/>
+  <line x1="340" y1="514" x2="340" y2="542" class="arr" marker-end="url(#arrow)" stroke-width="1.3" stroke="#666"/>
+  <line x1="520" y1="514" x2="520" y2="542" class="arr" marker-end="url(#arrow)" stroke-width="1.3" stroke="#666"/>
+
+  <!-- PostgreSQL -->
+  <rect x="40" y="544" width="240" height="120" rx="10" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.8"/>
+  <text class="th" x="160" y="568" text-anchor="middle" fill="#0C447C">PostgreSQL</text>
+  <text class="ts" x="160" y="586" text-anchor="middle" fill="#185FA5">Source de vérité</text>
+  <text class="ts" x="58" y="608">· Tous les champs structurés</text>
+  <text class="ts" x="58" y="624">· Données géo stockées</text>
+  <text class="ts" x="58" y="640">· Tags et scores précalculés</text>
+  <text class="ts" x="58" y="656">· Requêtes SQL classiques</text>
+
+  <!-- Typesense -->
+  <rect x="220" y="544" width="240" height="120" rx="10" fill="#EAF3DE" stroke="#3B6D11" stroke-width="0.8"/>
+  <text class="th" x="340" y="568" text-anchor="middle" fill="#27500A">Typesense</text>
+  <text class="ts" x="340" y="586" text-anchor="middle" fill="#3B6D11">Recherche texte ultra-rapide</text>
+  <text class="ts" x="238" y="608">· Index full-text BM25</text>
+  <text class="ts" x="238" y="624">· Facettes (tags, pièces…)</text>
+  <text class="ts" x="238" y="640">· Résultats en &lt; 10ms</text>
+  <text class="ts" x="238" y="656">· Auto-sync depuis Postgres</text>
+
+  <!-- Qdrant -->
+  <rect x="400" y="544" width="240" height="120" rx="10" fill="#FBEAF0" stroke="#993556" stroke-width="0.8"/>
+  <text class="th" x="520" y="568" text-anchor="middle" fill="#72243E">Qdrant</text>
+  <text class="ts" x="520" y="586" text-anchor="middle" fill="#993556">Recherche sémantique</text>
+  <text class="ts" x="418" y="608">· Vecteur 1536 dim / bien</text>
+  <text class="ts" x="418" y="624">· Cosine similarity</text>
+  <text class="ts" x="418" y="640">· "Maison avec âme" → match</text>
+  <text class="ts" x="418" y="656">· Résultats en &lt; 50ms</text>
+</svg>
