@@ -190,7 +190,9 @@ CREATE TABLE properties (
   -- -------------------------------------------------------------------------
   address_raw           TEXT,                    -- adresse complète brute
   address_street        TEXT,                    -- numéro + voie
-  address_city          TEXT NOT NULL,
+  address_city          TEXT NOT NULL,           -- requis : un bien sans ville est ingéocalisable.
+                                                 -- Pipeline : géocodage (data.gouv) peut la dériver du code postal/coords ;
+                                                 -- si toujours introuvable → bien ignoré + warning loggé (jamais d'INSERT vide).
   address_zipcode       TEXT,
   address_department    TEXT,                    -- ex: "33"
   address_region        TEXT,                    -- ex: "Nouvelle-Aquitaine"
@@ -274,9 +276,10 @@ CREATE TABLE properties (
   diag_termites         BOOLEAN,
   diag_electricity      TEXT,
   diag_gas              TEXT,
-  diag_flood_risk       BOOLEAN,                 -- zone inondable
-  diag_seismic_zone     SMALLINT,                -- zone sismique 0-5
-  diag_noise_zone       TEXT,                    -- zone bruit aérien
+  diag_noise_zone       TEXT,                    -- zone bruit aérien (notion légale, distincte de noise_level_db mesuré)
+  -- NB: inondation et séisme NE sont PAS ici. Source unique de vérité dans la
+  -- section "risques enrichis" (risk_flood, risk_seismic) — alimentés par Géorisques/BRGM
+  -- depuis les coordonnées GPS, ou par l'adaptateur si la source fournit le diagnostic.
   
   -- -------------------------------------------------------------------------
   -- Données de copropriété
@@ -526,7 +529,8 @@ CREATE INDEX idx_properties_garage        ON properties(agency_id) WHERE has_gar
 CREATE INDEX idx_properties_dpe           ON properties(dpe_energy_class);
 
 -- Déduplication / sync
-CREATE UNIQUE INDEX idx_properties_external ON properties(source_id, external_id);
+-- L'unicité (source_id, external_id) est déjà garantie par la contrainte de table
+-- UNIQUE(source_id, external_id) qui crée son propre index — pas de doublon ici.
 CREATE INDEX idx_properties_hash          ON properties(source_hash);
 
 -- Dates

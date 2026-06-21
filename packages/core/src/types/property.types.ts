@@ -81,6 +81,7 @@ export interface Property {
   externalId: string;
   externalUrl?: string;
   sourceHash: string;
+  rawPayload?: unknown; // payload brut d'origine, pour debug/replay (cf. raw_payload JSONB)
 
   // Classification
   propertyType: PropertyType;
