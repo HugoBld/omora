@@ -564,11 +564,14 @@ CREATE TRIGGER trg_price_per_sqm
   BEFORE INSERT OR UPDATE OF price, area_living ON properties
   FOR EACH ROW EXECUTE FUNCTION compute_price_per_sqm();
 
--- Historique des prix sur changement
+-- Historique des prix sur changement.
+-- Un bien peut ne pas avoir de prix ("prix sur demande" → price NULL) : on
+-- n'historise que s'il y a réellement un prix (property_price_history.price est
+-- NOT NULL, et un historique sans prix n'aurait aucun sens).
 CREATE OR REPLACE FUNCTION track_price_change()
 RETURNS TRIGGER AS $$
 BEGIN
-  IF (TG_OP = 'INSERT') OR (OLD.price IS DISTINCT FROM NEW.price) THEN
+  IF NEW.price IS NOT NULL AND ((TG_OP = 'INSERT') OR (OLD.price IS DISTINCT FROM NEW.price)) THEN
     INSERT INTO property_price_history(property_id, price, price_per_sqm, source)
     VALUES (NEW.id, NEW.price, NEW.price_per_sqm, TG_OP);
   END IF;

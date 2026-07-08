@@ -44,3 +44,8 @@ jobs:
 
       - name: Tests fonctionnels
         run: pnpm test:functional
+
+      # Testcontainers utilise le Docker fourni nativement par les runners Linux
+      # (socket au chemin standard : aucune config, contrairement à macOS).
+      - name: Tests d'intégration (Testcontainers)
+        run: pnpm test:integration

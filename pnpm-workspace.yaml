@@ -5,3 +5,8 @@ packages:
 # autorisés au cas par cas uniquement.
 allowBuilds:
   esbuild: true
+  # Dépendances natives optionnelles de Testcontainers (dev only) :
+  # optimisations non requises, on garde leurs postinstall bloqués.
+  cpu-features: false
+  protobufjs: false
+  ssh2: false

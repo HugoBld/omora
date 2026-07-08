@@ -38,6 +38,16 @@ pnpm test:gate         # tout (obligatoire en fin de sprint)
 pnpm docker:up|down    # environnement de dev local
 ```
 
+Les tests d'intégration démarrent leurs propres conteneurs (Testcontainers) — Docker Desktop doit tourner.
+
+> **macOS / Docker Desktop** : si `pnpm test:integration` échoue avec « Could not find a working container runtime strategy », c'est que le socket Docker n'est pas au chemin standard. Créez `~/.testcontainers.properties` (fichier machine-local, hors du repo) :
+>
+> ```
+> docker.host=unix:///Users/<vous>/.docker/run/docker.sock
+> ```
+>
+> En CI (Linux) le socket est au chemin standard : aucune configuration nécessaire.
+
 ## Structure du monorepo
 
 ```
