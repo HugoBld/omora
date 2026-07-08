@@ -190,3 +190,46 @@ La vue expose des scores dérivés calculés à la lecture (modifiable sans touc
 | `trg_price_per_sqm` | Recalcule price_per_sqm à chaque changement de prix ou surface |
 | `trg_price_history` | Insère dans property_price_history à chaque changement de prix |
 | `trg_updated_*`     | Met à jour updated_at automatiquement                          |
+
+## Faire évoluer les champs — mode opératoire
+
+Le modèle de données vit à trois endroits : le **type TypeScript** `Property` (`packages/core/src/types/property.types.ts`), le **schéma Zod** `normalizedPropertySchema` (`packages/core/src/schemas/property.schema.ts`) et le **schéma SQL** (`infrastructure/migrations/`).
+
+**Point de départ unique** : on commence TOUJOURS par le type `Property`. Un garde-fou de compilation (assertions en bas de `property.schema.ts`) force le schéma Zod à rester strictement aligné sur le type — si on en modifie un sans l'autre, `pnpm typecheck` échoue. Impossible de livrer un changement à moitié fait.
+
+### Les 4 cas
+
+| Action                                | Migration SQL ?                  | Effort                | Typecheck protège |
+| ------------------------------------- | -------------------------------- | --------------------- | ----------------- |
+| Activer un champ déjà présent en SQL  | Non                              | 2 lignes (type + Zod) | ✅                |
+| Ajouter un champ neuf (absent du SQL) | Oui (`ADD COLUMN`, sûre)         | migration + 2 lignes  | ✅                |
+| Retirer un champ du contrat           | Non (colonne gardée)             | −2 lignes             | ✅                |
+| Supprimer la colonne en base          | Oui (`DROP COLUMN`, destructive) | migration             | ✅                |
+| Changer une contrainte (ex. prix ≥ 0) | Non                              | 1 ligne (Zod)         | —                 |
+
+Rappel stratégie « schéma riche » : le SQL est volontairement un sur-ensemble. La majorité des ajouts relèvent du **cas 1** (la colonne existe déjà → aucune migration). Garder une colonne inutilisée ne coûte rien ; on ne la `DROP` que si on est certain (perte de données irréversible).
+
+### Exemple — activer `has_alarm` (déjà en SQL)
+
+```ts
+// 1. property.types.ts, section "Équipements booléens"
+hasAlarm: boolean;
+
+// 2. property.schema.ts, même section
+hasAlarm: z.boolean(),
+```
+
+Oublier l'étape 2 → `pnpm typecheck` casse sur l'assertion d'alignement.
+
+### Deux limites à connaître
+
+1. **Le garde-fou signale la divergence mais ne nomme pas le champ** : l'erreur typecheck pointe la ligne d'assertion (`false` non assignable à `true`), pas le champ fautif — on compare alors type et schéma pour le repérer. Si le double-édit devient pénible, on pourra dériver le type du schéma (`z.infer`) pour n'avoir qu'un seul endroit à modifier.
+2. **Renommer ou changer le sens d'un champ** (≠ ajouter/retirer) touche aussi les adaptateurs et, si des données existent, demande une migration de données — préférer « ajouter puis déprécier ». Un champ recherchable devra en plus être ajouté aux index Typesense/Qdrant (réindexation).
+
+### Checklist d'un changement de champ
+
+1. Modifier le type `Property` (`property.types.ts`).
+2. Modifier le schéma Zod (`property.schema.ts`) — le typecheck confirme l'alignement.
+3. Si la colonne n'existe pas en SQL → écrire une migration `infrastructure/migrations/00X_*.sql`.
+4. Mettre à jour les adaptateurs concernés (`packages/ingestion`) si le champ doit être alimenté.
+5. `pnpm typecheck && pnpm test:unit` verts.
