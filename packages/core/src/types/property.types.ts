@@ -89,6 +89,7 @@ export interface Property {
 
   // Prix
   price?: number;
+  priceOnRequest: boolean; // prix délibérément masqué (« Prix sur demande »)
   priceCurrency: string;
   priceIsNegociable: boolean;
   priceIncludesFees: boolean;

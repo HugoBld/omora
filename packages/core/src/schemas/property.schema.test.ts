@@ -14,6 +14,7 @@ function makeValidProperty(overrides: Partial<NormalizedProperty> = {}): Normali
     sourceHash: 'a'.repeat(32),
     propertyType: 'house',
     transactionType: 'sale',
+    priceOnRequest: false,
     priceCurrency: 'EUR',
     priceIsNegociable: false,
     priceIncludesFees: true,
@@ -45,6 +46,17 @@ describe('normalizedPropertySchema — bien valide', () => {
     if (result.success) {
       expect(result.data.addressCity).toBe('Bordeaux');
       expect(result.data.propertyType).toBe('house');
+    }
+  });
+
+  it('accepte un bien « prix sur demande » (price absent, priceOnRequest true)', () => {
+    const result = normalizedPropertySchema.safeParse(
+      makeValidProperty({ price: undefined, priceOnRequest: true }),
+    );
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.price).toBeUndefined();
+      expect(result.data.priceOnRequest).toBe(true);
     }
   });
 

@@ -61,7 +61,7 @@ export const LOCATION_PRECISIONS = ['exact', 'street', 'city', 'approximate'] as
 // ─────────────────────────────────────────────────────────────────
 
 export const propertyPhotoSchema = z.object({
-  url: z.string().url(),
+  url: z.url(),
   caption: z.string().optional(),
   isMain: z.boolean(),
   order: z.number().int().nonnegative(),
@@ -77,7 +77,7 @@ export const normalizedPropertySchema = z.object({
   agencyId: z.string().min(1),
   sourceId: z.string().min(1),
   externalId: z.string().min(1),
-  externalUrl: z.string().url().optional(),
+  externalUrl: z.url().optional(),
   sourceHash: z.string().min(1),
   rawPayload: z.unknown().optional(),
 
@@ -87,6 +87,7 @@ export const normalizedPropertySchema = z.object({
 
   // Prix — positif si présent ; "prix sur demande" = undefined (l'adaptateur mappe 0 → undefined)
   price: z.number().positive().optional(),
+  priceOnRequest: z.boolean(), // true = prix masqué à dessein (distinct d'un prix manquant)
   priceCurrency: z.string().length(3), // ISO 4217, ex: 'EUR'
   priceIsNegociable: z.boolean(),
   priceIncludesFees: z.boolean(),
@@ -172,7 +173,7 @@ export const normalizedPropertySchema = z.object({
   title: z.string().optional(),
   description: z.string().optional(),
   photos: z.array(propertyPhotoSchema),
-  virtualTourUrl: z.string().url().optional(),
+  virtualTourUrl: z.url().optional(),
 
   // Statut
   status: z.enum(PROPERTY_STATUSES),
