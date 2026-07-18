@@ -1,0 +1,38 @@
+{
+  "id": 4210,
+  "slug": "villa-vue-mer-cannes",
+  "type": "property",
+  "status": "publish",
+  "modified": "2026-07-01T10:00:00",
+  "link": "https://exemple-agence.fr/biens/villa-vue-mer-cannes/",
+  "title": { "rendered": "Villa à CANNES (06400)" },
+  "content": { "rendered": "<p>Belle villa avec piscine et vue mer.</p>" },
+  "excerpt": { "rendered": "<p>Belle villa avec piscine.</p>" },
+  "class_list": ["type-property", "categories-property-maison"],
+  "featured_media": 4211,
+  "meta": {},
+  "acf": {
+    "property_price": "1 250 000 €",
+    "property_size": "220",
+    "land_size": "1200",
+    "property_bedrooms": "5",
+    "property_bathrooms": "3",
+    "property_floor": "0",
+    "build_year": "2008",
+    "has_pool": "1",
+    "has_garden": "oui",
+    "has_garage": "0",
+    "elevator": "no",
+    "dpe_class": "c",
+    "dpe_value": "145,5",
+    "orientation": "south, west",
+    "geo": { "lat": "43.5528", "lng": "7.0174" },
+    "city": "Cannes",
+    "zipcode": "06400"
+  },
+  "_embedded": {
+    "wp:featuredmedia": [
+      { "source_url": "https://exemple-agence.fr/photos/villa-1.jpg", "alt_text": "Vue mer" }
+    ]
+  }
+}

@@ -71,6 +71,79 @@ describe('WordPressApiAdapter.normalize — fixtures réelles immo-reseau', () =
   });
 });
 
+describe('WordPressApiAdapter — site « riche » via field_mapping (même code, autre config)', () => {
+  const structured = loadFixture('wordpress-acf-structured.json');
+
+  const structuredConfig: WordPressSourceConfig = {
+    transactionType: 'sale',
+    propertyTypeClassPrefix: 'categories-property-',
+    metaSource: 'acf',
+    fieldMapping: {
+      price: 'property_price',
+      areaLiving: 'property_size',
+      areaLand: 'land_size',
+      roomsBedrooms: 'property_bedrooms',
+      roomsBathrooms: 'property_bathrooms',
+      floorNumber: 'property_floor',
+      constructionYear: 'build_year',
+      hasPool: 'has_pool',
+      hasGarden: 'has_garden',
+      hasGarage: 'has_garage',
+      hasElevator: 'elevator',
+      dpeEnergyClass: 'dpe_class',
+      dpeEnergyValue: 'dpe_value',
+      orientation: 'orientation',
+      locationLat: 'geo.lat',
+      locationLng: 'geo.lng',
+      addressCity: 'city',
+      addressZipcode: 'zipcode',
+    },
+  };
+
+  it('récupère les champs structurés que l’API pauvre ne donnait pas', () => {
+    const p = new WordPressApiAdapter(structuredConfig).normalize(wrap(structured));
+
+    expect(p.price).toBe(1250000);
+    expect(p.areaLiving).toBe(220);
+    expect(p.areaLand).toBe(1200);
+    expect(p.roomsBedrooms).toBe(5);
+    expect(p.roomsBathrooms).toBe(3);
+    expect(p.floorNumber).toBe(0);
+    expect(p.constructionYear).toBe(2008);
+    expect(p.hasPool).toBe(true);
+    expect(p.hasGarden).toBe(true);
+    expect(p.hasGarage).toBe(false);
+    expect(p.hasElevator).toBe(false);
+    expect(p.dpeEnergyClass).toBe('C');
+    expect(p.dpeEnergyValue).toBe(145.5);
+    expect(p.orientation).toEqual(['south', 'west']);
+    expect(p.locationLat).toBeCloseTo(43.5528);
+    expect(p.locationLng).toBeCloseTo(7.0174);
+  });
+
+  it('un champ mappé l’emporte sur l’heuristique du titre', () => {
+    const p = new WordPressApiAdapter(structuredConfig).normalize(wrap(structured));
+    // Le titre donnerait « CANNES » ; le champ ACF dit « Cannes ».
+    expect(p.addressCity).toBe('Cannes');
+    expect(p.addressZipcode).toBe('06400');
+  });
+
+  it('la sortie reste valide au regard du schéma Zod', () => {
+    const p = new WordPressApiAdapter(structuredConfig).normalize(wrap(structured));
+    expect(normalizedPropertySchema.safeParse(p).success).toBe(true);
+  });
+
+  it('le même adaptateur sans fieldMapping ignore simplement les champs structurés', () => {
+    const p = new WordPressApiAdapter({
+      transactionType: 'sale',
+      propertyTypeClassPrefix: 'categories-property-',
+    }).normalize(wrap(structured));
+
+    expect(p.price).toBeUndefined();
+    expect(p.addressCity).toBe('CANNES'); // retombe sur le titre
+  });
+});
+
 describe('WordPressApiAdapter.computeHash', () => {
   const adapter = new WordPressApiAdapter(achatConfig);
 

@@ -1,4 +1,5 @@
 import type { PropertyType, TransactionType } from '@immo/core';
+import type { FieldMapping } from './field-mapping.js';
 
 /**
  * Configuration d'une source WordPress (stockée dans ingestion_sources.config).
@@ -23,6 +24,19 @@ export interface WordPressSourceConfig {
 
   /** Source de l'identifiant externe (défaut: 'id'). */
   externalIdFrom?: 'id' | 'slug';
+
+  /**
+   * Où vivent les champs personnalisés du bien sur ce site (défaut: 'acf').
+   * Si l'objet correspondant est absent ou vide (champs non exposés à l'API REST),
+   * aucun champ structuré n'est lu — sans erreur.
+   */
+  metaSource?: 'acf' | 'meta';
+
+  /**
+   * Correspondance « notre champ → clé WordPress », ex. `{ price: 'property_price' }`.
+   * Les chemins pointés sont supportés pour les champs ACF groupés (`geo.lat`).
+   */
+  fieldMapping?: FieldMapping;
 
   /** Code pays ISO des biens (défaut: 'FR'). */
   countryCode?: string;

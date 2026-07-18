@@ -8,3 +8,8 @@ export {
   DEFAULT_PROPERTY_TYPE_MAP,
   type WordPressSourceConfig,
 } from './adapters/wordpress/config.js';
+export {
+  extractMappedFields,
+  type FieldMapping,
+  type MappableField,
+} from './adapters/wordpress/field-mapping.js';

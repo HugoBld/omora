@@ -9,6 +9,7 @@ import {
   type SourceType,
 } from '@immo/core';
 import { DEFAULT_PROPERTY_TYPE_MAP, type WordPressSourceConfig } from './config.js';
+import { extractMappedFields } from './field-mapping.js';
 
 /** Forme partielle d'un item WP REST (seuls les champs qu'on lit sont typés). */
 interface WpItem {
@@ -45,7 +46,12 @@ export class WordPressApiAdapter implements SourceAdapter {
     const title = d.title?.rendered ?? '';
     const { city, zipcode } = parseCityAndZip(title);
 
-    return {
+    // Champs structurés (prix, surface, pièces…) lus depuis acf/meta via la config.
+    // Ils sont fusionnés PAR-DESSUS les valeurs déduites : une donnée explicitement
+    // mappée l'emporte toujours sur une heuristique (ex. ville du titre).
+    const mapped = extractMappedFields(this.structuredSource(d), this.config.fieldMapping ?? {});
+
+    const base: NormalizedProperty = {
       agencyId: raw.agencyId,
       sourceId: raw.sourceId,
       externalId: raw.externalId || this.externalId(d),
@@ -56,7 +62,7 @@ export class WordPressApiAdapter implements SourceAdapter {
       propertyType: this.propertyType(d, title),
       transactionType: this.config.transactionType,
 
-      // Champs prix/structurés : remplis via field_mapping en E2 ; défauts sûrs ici.
+      // Prix & co : valeurs par défaut, écrasées par le field_mapping si configuré.
       priceOnRequest: false,
       priceCurrency: 'EUR',
       priceIsNegociable: false,
@@ -88,6 +94,17 @@ export class WordPressApiAdapter implements SourceAdapter {
 
       status: mapStatus(d.status),
     };
+
+    return { ...base, ...mapped };
+  }
+
+  /** Objet portant les champs personnalisés du site ({} si non exposés à l'API). */
+  private structuredSource(d: WpItem): Record<string, unknown> {
+    const source = this.config.metaSource === 'meta' ? d.meta : d.acf;
+    // `acf: []` (tableau vide) = champs non exposés → aucun mapping, sans erreur.
+    return source && typeof source === 'object' && !Array.isArray(source)
+      ? (source as Record<string, unknown>)
+      : {};
   }
 
   computeHash(raw: RawPropertyPayload): string {
