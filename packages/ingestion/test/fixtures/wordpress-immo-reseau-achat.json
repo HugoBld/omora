@@ -1,0 +1,41 @@
+{
+  "id": 6619780,
+  "slug": "annonce-46036",
+  "type": "achats",
+  "status": "publish",
+  "modified": "2026-07-07T20:01:00",
+  "link": "https://www.immo-reseau.com/achats/annonce-46036/",
+  "title": {
+    "rendered": "Maison à JAUDRAIS (28250)"
+  },
+  "content": {
+    "rendered": "<p>Maison à rénover avec sous-sol complet et jardin clos<br />Située dans un environnement calme à Jaudrais, cette maison d&rsquo;environ 52 m² offre un beau potentiel pour un premier achat, un investissement locatif ou un projet de rénovation.<br />Elle se compose d&rsquo;une pièce de vie lumineuse avec cuisine ouverte, d&rsquo;une chambre, ainsi que d&rsquo;un espace pouvant être aménagé en bureau ou en dressing, selon vos besoins.<br />Vous bénéficierez également d&rsquo;un sous-sol complet, idéal pour le stationnement, le stockage ou un atelier. La porte de garage est motorisée et alimenté"
+  },
+  "excerpt": {
+    "rendered": "<p>Maison à rénover avec sous-sol complet et jardin closSituée dans un environnement calme à Jaudrais, cette maison d&rsquo;environ 52 m² offre un beau potentiel pour un premier achat, un investissement locatif ou un projet de rénovation.Elle se compose d&rsquo;une pièce de vie lumineuse avec cuisin"
+  },
+  "class_list": [
+    "post-6619780",
+    "achats",
+    "type-achats",
+    "status-publish",
+    "has-post-thumbnail",
+    "hentry",
+    "categories-achats-maison",
+    "villes-achats-digny"
+  ],
+  "featured_media": 6619781,
+  "meta": {
+    "_acf_changed": false,
+    "footnotes": ""
+  },
+  "acf": [],
+  "_embedded": {
+    "wp:featuredmedia": [
+      {
+        "source_url": "https://www.immo-reseau.com/wp-content/uploads/2026/07/0_3011444769_5.jpg",
+        "alt_text": ""
+      }
+    ]
+  }
+}

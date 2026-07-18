@@ -1,0 +1,41 @@
+{
+  "id": 6619701,
+  "slug": "annonce-46033",
+  "type": "locations",
+  "status": "publish",
+  "modified": "2026-07-07T20:00:59",
+  "link": "https://www.immo-reseau.com/locations/annonce-46033/",
+  "title": {
+    "rendered": "Studio à GONFARON (83590)"
+  },
+  "content": {
+    "rendered": "<p>En plein cur de Gonfaron, découvrez ce studio entièrement rénové, idéalement situé à proximité immédiate des commerces et commodités.<br />Il se compose d&rsquo;une pièce de vie lumineuse avec cuisine équipée, d&rsquo;une salle d&rsquo;eau avec WC entièrement neufs et bénéficie d&rsquo;une climatisation réversible pour un confort optimal toute l&rsquo;année.<br />Les atouts :<br />&#8211; Entièrement rénové<br />&#8211; Cuisine équipée<br />&#8211; Climatisation réversible<br />&#8211; Centre du village<br />&#8211; Proche de toutes les commodités<br />Photos définitives à venir lorsque le"
+  },
+  "excerpt": {
+    "rendered": "<p>En plein cur de Gonfaron, découvrez ce studio entièrement rénové, idéalement situé à proximité immédiate des commerces et commodités.Il se compose d&rsquo;une pièce de vie lumineuse avec cuisine équipée, d&rsquo;une salle d&rsquo;eau avec WC entièrement neufs et bénéficie d&rsquo;une climatisati"
+  },
+  "class_list": [
+    "post-6619701",
+    "locations",
+    "type-locations",
+    "status-publish",
+    "has-post-thumbnail",
+    "hentry",
+    "categories-locations-appartement",
+    "villes-locations-gonfaron"
+  ],
+  "featured_media": 6619702,
+  "meta": {
+    "_acf_changed": false,
+    "footnotes": ""
+  },
+  "acf": [],
+  "_embedded": {
+    "wp:featuredmedia": [
+      {
+        "source_url": "https://www.immo-reseau.com/wp-content/uploads/2026/07/0_3011444763_2.jpg",
+        "alt_text": ""
+      }
+    ]
+  }
+}
