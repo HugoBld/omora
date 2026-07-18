@@ -10,6 +10,11 @@ export function stableStringify(value: unknown): string {
   return JSON.stringify(sortKeysDeep(value));
 }
 
+/**
+ * Trie récursivement les clés d'un objet.
+ * L'ordre des TABLEAUX est préservé volontairement : il porte du sens
+ * (ex. l'ordre des photos d'un bien), et le modifier fausserait le hash.
+ */
 function sortKeysDeep(value: unknown): unknown {
   if (Array.isArray(value)) {
     return value.map(sortKeysDeep);
