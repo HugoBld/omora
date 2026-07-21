@@ -10,6 +10,13 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@immo/core": "workspace:*"
+    "@immo/core": "workspace:*",
+    "@immo/db": "workspace:*"
+  },
+  "devDependencies": {
+    "@testcontainers/postgresql": "^12.0.4",
+    "msw": "^2.15.0",
+    "testcontainers": "^12.0.4",
+    "tsx": "^4.22.4"
   }
 }

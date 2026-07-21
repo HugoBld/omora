@@ -17,6 +17,9 @@ export default defineConfig({
           include: ['{apps,packages}/*/test/integration/**/*.test.ts'],
           testTimeout: 60_000,
           hookTimeout: 120_000,
+          // Un conteneur Postgres par fichier : les démarrer en parallèle sature
+          // Docker et fait expirer les hooks. On exécute donc les fichiers en série.
+          fileParallelism: false,
         },
       },
       {

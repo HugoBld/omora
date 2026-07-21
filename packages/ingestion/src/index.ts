@@ -13,3 +13,14 @@ export {
   type FieldMapping,
   type MappableField,
 } from './adapters/wordpress/field-mapping.js';
+export {
+  fetchWordPressPages,
+  WordPressFetchError,
+  type WordPressFetchConfig,
+} from './sources/wordpress/wordpress.client.js';
+export {
+  ingestSource,
+  type IngestionSummary,
+  type IngestSourceParams,
+} from './pipeline/ingest-source.js';
+export { consoleLogger, silentLogger, type Logger } from './logger.js';

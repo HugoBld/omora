@@ -10,3 +10,6 @@ allowBuilds:
   cpu-features: false
   protobufjs: false
   ssh2: false
+  # MSW : son postinstall génère un service worker pour le navigateur ;
+  # on ne l'utilise qu'en Node (tests), donc inutile.
+  msw: false

@@ -55,6 +55,7 @@ CREATE TABLE ingestion_sources (
   -- Identification de la source
   name            TEXT NOT NULL,                 -- ex: "Export SeLoger", "API proprio", "Scraping site"
   source_type     TEXT NOT NULL CHECK (source_type IN (
+                    'wordpress_api',             -- API REST WordPress (source prioritaire V1)
                     'seloger_xml',               -- flux XML SeLoger standard
                     'logic_immo_xml',            -- flux XML Logic Immo
                     'apimo_api',                 -- API REST Apimo
