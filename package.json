@@ -21,7 +21,8 @@
     "test:coverage": "vitest run --coverage",
     "docker:up": "docker compose -f infrastructure/docker/docker-compose.yml up -d --wait",
     "docker:down": "docker compose -f infrastructure/docker/docker-compose.yml down",
-    "prepare": "husky"
+    "prepare": "husky",
+    "ingest:demo": "pnpm --filter @immo/ingestion demo"
   },
   "lint-staged": {
     "*.{ts,tsx}": [

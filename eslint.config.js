@@ -30,6 +30,27 @@ export default tseslint.config(
     },
   },
   {
+    // Le code applicatif (src/) ne doit JAMAIS dépendre d'un script de dev :
+    // les scripts sont des outils locaux (démos, maintenance), hors périmètre
+    // déployé. Cette règle rend la confusion impossible, pas seulement déconseillée.
+    files: ['**/src/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['**/scripts/*', '**/scripts/**'],
+              message:
+                'Interdit : `scripts/` contient des outils de développement, jamais déployés. ' +
+                'Déplacez la logique réutilisable dans `src/`.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ['**/*.js'],
     ...tseslint.configs.disableTypeChecked,
   },

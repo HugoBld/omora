@@ -107,6 +107,22 @@ tags_lifestyle  TEXT[]  -- ['famille','jardin','chien']
 
 `UNIQUE(source_id, external_id)` + `source_hash` MD5 du payload brut. Hash inchangé au sync = aucun retraitement (95% d'économie sur les syncs quotidiens).
 
+> **⚠️ Question ouverte — à trancher au branchement de l'enrichissement.**
+> Le hash couvre aujourd'hui `{modified, title, content, meta, acf}`. Deux effets opposés,
+> non encore mesurés, peuvent le fausser :
+>
+> - les **imports automatiques** côté client (WP All Import & co) bumpent `modified` sans
+>   changer le contenu → on retraiterait pour rien (appels LLM et géo perdus) ;
+> - à l'inverse, une source qui **régénère ses descriptions** à chaque import rendrait un
+>   hash de contenu tout aussi instable.
+>
+> **Contrainte : la solution doit rester générique**, jamais taillée pour un site précis.
+> Piste privilégiée — des **hash par domaine** (entrées géo : adresse/coordonnées ;
+> entrées contenu : texte/caractéristiques), pour que chaque enrichissement ne se relance
+> que si SES propres entrées ont changé. Les colonnes `geo_enriched_at` et `ai_enriched_at`
+> existent déjà pour tracer ces cycles séparément. Un adaptateur spécifique à une source
+> reste acceptable au cas par cas — ce travail relève des coûts de setup du client.
+
 ## Adaptateur source — le pattern
 
 ```mermaid
