@@ -11,5 +11,8 @@
   },
   "dependencies": {
     "@immo/core": "workspace:*"
+  },
+  "devDependencies": {
+    "msw": "^2.15.0"
   }
 }

@@ -97,6 +97,10 @@ importers:
       '@immo/core':
         specifier: workspace:*
         version: link:../core
+    devDependencies:
+      msw:
+        specifier: ^2.15.0
+        version: 2.15.0(@types/node@25.9.3)(typescript@6.0.3)
 
   packages/ingestion:
     dependencies:

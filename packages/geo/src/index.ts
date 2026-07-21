@@ -1,3 +1,4 @@
-// @immo/geo — clients Overpass OSM, Open-Meteo, Géoportail (timeout 5s, fallback null).
-// Implémentation : Sprint 0, semaine 2 (tâche 7).
-export {};
+export { haversineMeters, type LatLng } from './distance.js';
+export { fetchPoiDistances, buildQuery, OverpassError } from './overpass.js';
+export type { PoiDistances, OverpassOptions } from './overpass.js';
+export { POI_CATEGORIES, type PoiCategory, type PoiField } from './poi-categories.js';

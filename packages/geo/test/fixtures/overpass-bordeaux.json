@@ -1,0 +1,94 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API",
+  "elements": [
+    {
+      "type": "node",
+      "id": 442155173,
+      "lat": 44.8429969,
+      "lon": -0.5789721,
+      "tags": {
+        "amenity": "pharmacy",
+        "name": "Pharmacie Delpech"
+      }
+    },
+    {
+      "type": "node",
+      "id": 568254556,
+      "lat": 44.8432421,
+      "lon": -0.5771008,
+      "tags": {
+        "amenity": "pharmacy",
+        "name": "Pharmacie des Grands Hommes"
+      }
+    },
+    {
+      "type": "node",
+      "id": 569663313,
+      "lat": 44.8376456,
+      "lon": -0.5715077,
+      "tags": {
+        "amenity": "pharmacy",
+        "name": "Pharmacie François"
+      }
+    },
+    {
+      "type": "node",
+      "id": 581994811,
+      "lat": 44.8414556,
+      "lon": -0.5743544,
+      "tags": {
+        "amenity": "pharmacy",
+        "name": "Pharmacie Principale"
+      }
+    },
+    {
+      "type": "way",
+      "id": 117469957,
+      "center": {
+        "lat": 44.8386376,
+        "lon": -0.582772
+      },
+      "tags": {
+        "amenity": "school",
+        "name": "Centre des classes citadines Adpep Brandy"
+      }
+    },
+    {
+      "type": "way",
+      "id": 154850413,
+      "center": {
+        "lat": 44.8428265,
+        "lon": -0.5863585
+      },
+      "tags": {
+        "amenity": "pharmacy",
+        "name": "Pharmacie Saint-Seurin"
+      }
+    },
+    {
+      "type": "way",
+      "id": 187797118,
+      "center": {
+        "lat": 44.8323424,
+        "lon": -0.575839
+      },
+      "tags": {
+        "amenity": "school",
+        "name": "École maternelle Francis de Pressensé"
+      }
+    },
+    {
+      "type": "way",
+      "id": 187797123,
+      "center": {
+        "lat": 44.8324647,
+        "lon": -0.5763293
+      },
+      "tags": {
+        "amenity": "school",
+        "name": "École élémentaire Henri IV"
+      }
+    }
+  ]
+}
