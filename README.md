@@ -6,13 +6,14 @@ Moteur de recherche conversationnel embarquable sur les sites d'agences immobili
 
 ## Documentation
 
-| Document                                     | Contenu                                                       |
-| -------------------------------------------- | ------------------------------------------------------------- |
-| [CLAUDE.md](CLAUDE.md)                       | Contexte complet du projet (architecture, stack, conventions) |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Diagrammes services, pipeline, flow de recherche              |
-| [docs/DATA_MODEL.md](docs/DATA_MODEL.md)     | Modèle de données, pattern adaptateur, spec WordPress         |
-| [docs/ROADMAP.md](docs/ROADMAP.md)           | 6 sprints détaillés avec Test Gates                           |
-| [docs/TESTING.md](docs/TESTING.md)           | Stratégie de test 4 niveaux                                   |
+| Document                                     | Contenu                                                        |
+| -------------------------------------------- | -------------------------------------------------------------- |
+| [CLAUDE.md](CLAUDE.md)                       | Contexte complet du projet (architecture, stack, conventions)  |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Diagrammes services, pipeline, flow de recherche               |
+| [docs/DATA_MODEL.md](docs/DATA_MODEL.md)     | Modèle de données, pattern adaptateur, spec WordPress          |
+| [docs/ROADMAP.md](docs/ROADMAP.md)           | 6 sprints détaillés avec Test Gates                            |
+| [docs/TESTING.md](docs/TESTING.md)           | Stratégie de test 4 niveaux                                    |
+| [docs/A_REVOIR.md](docs/A_REVOIR.md)         | **Décisions différées & dette assumée** (à traiter avant prod) |
 
 ## Démarrage rapide
 
