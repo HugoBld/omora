@@ -143,6 +143,11 @@ describe('properties.repo — upsert, source_hash, isolation (vrai Postgres sous
     expect(hashes.has('ext-absent')).toBe(false);
   });
 
+  it('getExistingHashes retourne une Map vide pour un lot vide (évite un IN () invalide)', async () => {
+    const hashes = await withTenant(sql, AGENCY_A, (tx) => getExistingHashes(tx, SOURCE_A, []));
+    expect(hashes.size).toBe(0);
+  });
+
   it('isolation : l’agence A ne peut pas écrire un bien de l’agence B (RLS WITH CHECK)', async () => {
     await expect(
       withTenant(sql, AGENCY_A, (tx) =>

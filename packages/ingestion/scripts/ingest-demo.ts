@@ -58,6 +58,7 @@ function assertLocalDatabase(url: string): void {
   }
 }
 
+/** Applique les migrations, prépare le tenant de démo, lance le sync et affiche le bilan. */
 async function main(): Promise<void> {
   assertLocalDatabase(DATABASE_URL);
   const sql = createDbClient(DATABASE_URL);

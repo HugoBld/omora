@@ -203,6 +203,8 @@ CREATE TABLE properties (
   location              GEOGRAPHY(POINT, 4326),  -- lat/lng pour requêtes géo
   location_lat          NUMERIC(10,7),           -- dupliqué pour lecture rapide
   location_lng          NUMERIC(10,7),
+  -- Finesse du géocodage : 'exact' (parcelle), 'street', 'city', 'approximate'.
+  -- Détermine la fiabilité des distances calculées à l'enrichissement.
   location_precision    TEXT CHECK (location_precision IN ('exact','street','city','approximate')),
   
   -- Quartier / zone
@@ -259,7 +261,7 @@ CREATE TABLE properties (
   heating_mode          TEXT CHECK (heating_mode IN ('central','underfloor','radiator','reversible_ac','other')),
   
   -- Eau chaude
-  hot_water_energy      TEXT,
+  hot_water_energy      TEXT,                    -- énergie de production de l'eau chaude sanitaire
   
   -- -------------------------------------------------------------------------
   -- Diagnostics énergétiques (France)
@@ -268,7 +270,7 @@ CREATE TABLE properties (
   dpe_energy_value      NUMERIC(6,2),            -- kWh/m²/an
   dpe_ges_class         CHAR(1) CHECK (dpe_ges_class IN ('A','B','C','D','E','F','G')),
   dpe_ges_value         NUMERIC(6,2),            -- kgCO2/m²/an
-  dpe_date              DATE,
+  dpe_date              DATE,                    -- date de réalisation du diagnostic DPE (validité 10 ans)
   dpe_version           TEXT,                    -- ex: "2021" (DPE nouvelle méthode)
   
   -- Autres diagnostics
@@ -341,7 +343,7 @@ CREATE TABLE properties (
   
   -- PLU / Urbanisme
   plu_zone                 TEXT,                 -- ex: "UA", "UB", "N"
-  plu_buildable            BOOLEAN,
+  plu_buildable            BOOLEAN,              -- terrain constructible selon le Plan Local d'Urbanisme
   
   -- -------------------------------------------------------------------------
   -- Données enrichies — IA (calculées à l'ingestion via LLM)
@@ -376,7 +378,7 @@ CREATE TABLE properties (
   -- -------------------------------------------------------------------------
   title                    TEXT,              -- titre de l'annonce
   description              TEXT,              -- description complète originale
-  description_lang         CHAR(2) DEFAULT 'fr',
+  description_lang         CHAR(2) DEFAULT 'fr', -- langue de la description (oriente l'extraction IA et l'embedding)
   
   -- Photos (tableau d'URLs ordonnées)
   photos                   JSONB DEFAULT '[]',

@@ -3,6 +3,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testcontainers/postgresql';
 import { setupServer } from 'msw/node';
 import { http, HttpResponse } from 'msw';
+import type { SourceAdapter } from '@immo/core';
 import { createDbClient, migrate, withTenant, type DbClient } from '@immo/db';
 import { WordPressApiAdapter } from '../../src/adapters/wordpress/wordpress.adapter.js';
 import { fetchWordPressPages } from '../../src/sources/wordpress/wordpress.client.js';
@@ -182,5 +183,34 @@ describe('ingestSource — WordPress → Postgres de bout en bout', () => {
     );
 
     await expect(sync()).rejects.toThrow(/500/);
+  });
+
+  it('un bien qui lève une erreur inattendue est compté en erreur, sans stopper le sync', async () => {
+    catalogue = [wpItem(201, 'Maison à LYON (69001)'), wpItem(202, 'Maison à LYON (69002)')];
+
+    // Adaptateur qui délègue au vrai, mais plante sur un bien précis :
+    // simule une erreur imprévue (au-delà de la simple donnée invalide).
+    const boomAdapter: SourceAdapter = {
+      sourceType: 'wordpress_api',
+      extractExternalIds: (batch) => adapter.extractExternalIds?.(batch) ?? [],
+      normalize: (raw) => adapter.normalize(raw),
+      computeHash: (raw) => {
+        if (raw.externalId === '201') throw new Error('panne simulée sur le bien 201');
+        return adapter.computeHash(raw);
+      },
+    };
+
+    const summary = await ingestSource({
+      sql,
+      agencyId: AGENCY,
+      sourceId: SOURCE,
+      adapter: boomAdapter,
+      pages: fetchWordPressPages({ baseUrl: SITE, postType: 'achats', perPage: 10 }),
+      logger: silentLogger,
+    });
+
+    // Le bien 201 échoue, mais le 202 est ingéré : une panne isolée ne propage pas.
+    expect(summary.errors.some((e) => e.reason.includes('panne simulée'))).toBe(true);
+    expect(summary.totalCreated).toBeGreaterThanOrEqual(1);
   });
 });

@@ -34,7 +34,9 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['{apps,packages}/*/src/**'],
-      exclude: ['**/*.test.ts', '**/index.ts', '**/*.types.ts'],
+      // Exclus : tests, points d'entrée (barrels index, server bootstrap) et
+      // définitions de types — aucune logique à couvrir.
+      exclude: ['**/*.test.ts', '**/index.ts', '**/*.types.ts', '**/server.ts'],
       thresholds: {
         lines: 80,
         functions: 80,

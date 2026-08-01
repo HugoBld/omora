@@ -7,8 +7,11 @@
  * instance Pino, sans aucune adaptation puisque la signature est la même.
  */
 export interface Logger {
+  /** Étapes et bilans normaux du pipeline (ex. « sync terminé »). */
   info(data: Record<string, unknown>, msg: string): void;
+  /** Anomalie NON bloquante — le traitement continue (ex. bien ignoré pour donnée invalide). */
   warn(data: Record<string, unknown>, msg: string): void;
+  /** Échec réel nécessitant une intervention. */
   error(data: Record<string, unknown>, msg: string): void;
 }
 
