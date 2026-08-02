@@ -24,3 +24,5 @@ export {
   type IngestSourceParams,
 } from './pipeline/ingest-source.js';
 export { consoleLogger, silentLogger, type Logger } from './logger.js';
+export type { Enricher } from './enrichment/enricher.js';
+export { SimulatedEnricher } from './enrichment/simulated-enricher.js';

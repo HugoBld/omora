@@ -9,6 +9,7 @@ import { WordPressApiAdapter } from '../../src/adapters/wordpress/wordpress.adap
 import { fetchWordPressPages } from '../../src/sources/wordpress/wordpress.client.js';
 import { ingestSource } from '../../src/pipeline/ingest-source.js';
 import { silentLogger } from '../../src/logger.js';
+import { SimulatedEnricher } from '../../src/enrichment/simulated-enricher.js';
 
 const MIGRATIONS_DIR = fileURLToPath(
   new URL('../../../../infrastructure/migrations', import.meta.url),
@@ -212,5 +213,55 @@ describe('ingestSource — WordPress → Postgres de bout en bout', () => {
     // Le bien 201 échoue, mais le 202 est ingéré : une panne isolée ne propage pas.
     expect(summary.errors.some((e) => e.reason.includes('panne simulée'))).toBe(true);
     expect(summary.totalCreated).toBeGreaterThanOrEqual(1);
+  });
+
+  it('avec un enricher : les biens créés sont enrichis, un bien inchangé ne l’est pas deux fois', async () => {
+    catalogue = [wpItem(301, 'Maison à TALENCE (33400)')];
+    const enricher = new SimulatedEnricher();
+
+    const run = () =>
+      ingestSource({
+        sql,
+        agencyId: AGENCY,
+        sourceId: SOURCE,
+        adapter,
+        pages: fetchWordPressPages({ baseUrl: SITE, postType: 'achats', perPage: 10 }),
+        enricher,
+        logger: silentLogger,
+      });
+
+    const first = await run();
+    expect(first.totalCreated).toBe(1);
+
+    const [enriched] = await withTenant(
+      sql,
+      AGENCY,
+      (tx) => tx<
+        {
+          tags_lifestyle: string[] | null;
+          clear_sky_pct_year: string | null;
+          geo_enriched_at: Date;
+        }[]
+      >`
+      SELECT tags_lifestyle, clear_sky_pct_year, geo_enriched_at
+      FROM properties WHERE external_id = '301'
+    `,
+    );
+    expect(enriched?.tags_lifestyle?.length ?? 0).toBeGreaterThan(0);
+    expect(enriched?.clear_sky_pct_year).not.toBeNull();
+    const enrichedAt = enriched?.geo_enriched_at.getTime();
+
+    // Second sync sans changement → gate source_hash → aucun ré-enrichissement.
+    const second = await run();
+    expect(second.totalSkipped).toBe(1);
+
+    const [again] = await withTenant(
+      sql,
+      AGENCY,
+      (tx) => tx<{ geo_enriched_at: Date }[]>`
+      SELECT geo_enriched_at FROM properties WHERE external_id = '301'
+    `,
+    );
+    expect(again?.geo_enriched_at.getTime()).toBe(enrichedAt);
   });
 });

@@ -277,6 +277,61 @@ export type EnrichedField =
 export type NormalizedProperty = Omit<Property, EnrichedField>;
 
 /**
+ * Données calculées lors de l'étape d'enrichissement (géo + IA), écrites sur un
+ * bien DÉJÀ inséré. Contrat partagé entre le producteur (un `Enricher`, dans
+ * packages/ingestion) et l'écrivain en base (packages/db).
+ *
+ * Tous les champs sont optionnels : une source d'enrichissement peut échouer
+ * partiellement (dégradation gracieuse) et ne fournir qu'une partie des données.
+ */
+export interface PropertyEnrichment {
+  // ── Géo : distances aux points d'intérêt (mètres, à vol d'oiseau) ──
+  distSchoolPrimaryM?: number;
+  distSchoolNurseryM?: number;
+  distSupermarketM?: number;
+  distPharmacyM?: number;
+  distParkM?: number;
+  distPlaygroundM?: number;
+  distBusM?: number;
+  distTramM?: number;
+  distMetroM?: number;
+  distTrainM?: number;
+
+  // ── Géo : environnement ──
+  /** Part de ciel dégagé sur l'année, en % (100 = toujours dégagé). */
+  clearSkyPctYear?: number;
+  /** Score de marchabilité 0-100. */
+  walkabilityScore?: number;
+  /** Niveau sonore moyen estimé, en dB. */
+  noiseLevelDb?: number;
+
+  // ── Géo : risques (échelle communale) ──
+  riskFlood?: boolean;
+  /** Zone de sismicité réglementaire, 1 (très faible) à 5 (forte). */
+  riskSeismic?: number;
+  riskIndustrial?: boolean;
+  /** Potentiel radon de la commune, 1 à 3. */
+  riskRadon?: number;
+
+  // ── IA : inférences ──
+  /** Tags lifestyle (valeurs de LifestyleTag). */
+  tagsLifestyle?: string[];
+  /** Profils acheteurs cibles (valeurs de BuyerProfile). */
+  buyerProfiles?: string[];
+  /** Points forts concis pour affichage. */
+  highlights?: string[];
+  /** Texte synthétique optimisé pour la vectorisation (embedding). */
+  embeddingText?: string;
+  /** Qualité du descriptif source, 0-100. */
+  descriptionQualityScore?: number;
+  /** Style architectural estimé (« contemporain », « haussmannien »…). */
+  aiEstimatedStyle?: string;
+  aiRenovationPotential?: 'low' | 'medium' | 'high';
+  /** Scores d'adéquation par profil, ex. { famille: 0.9, télétravail: 0.7 }. */
+  aiLifestyleMatch?: Record<string, number>;
+}
+
+/**
  * Interface que tout adaptateur de source doit implémenter.
  * Ajouter une nouvelle source = créer une nouvelle classe qui implémente ça.
  */

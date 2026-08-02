@@ -27,6 +27,7 @@ import { WordPressApiAdapter } from '../src/adapters/wordpress/wordpress.adapter
 import { fetchWordPressPages } from '../src/sources/wordpress/wordpress.client.js';
 import { ingestSource } from '../src/pipeline/ingest-source.js';
 import { silentLogger } from '../src/logger.js';
+import { SimulatedEnricher } from '../src/enrichment/simulated-enricher.js';
 
 const MIGRATIONS_DIR = fileURLToPath(
   new URL('../../../infrastructure/migrations', import.meta.url),
@@ -95,6 +96,8 @@ async function main(): Promise<void> {
       perPage: 10,
       maxPages: PAGES,
     }),
+    // Enrichissement simulé (V1) : peuple géo + IA sans API externe. Voir docs/A_REVOIR.md.
+    enricher: new SimulatedEnricher(),
     logger: silentLogger,
   });
   const seconds = ((Date.now() - started) / 1000).toFixed(1);
@@ -117,12 +120,21 @@ async function main(): Promise<void> {
     sql,
     AGENCY_ID,
     (tx) => tx<
-      { external_id: string; property_type: string; address_city: string; title: string }[]
+      {
+        external_id: string;
+        property_type: string;
+        address_city: string;
+        ciel: string | null;
+        tags: string | null;
+      }[]
     >`
-    SELECT external_id, property_type, address_city, left(title, 46) AS title
+    SELECT external_id, property_type, address_city,
+           clear_sky_pct_year || ' %' AS ciel,
+           array_to_string(tags_lifestyle[1:3], ', ') AS tags
     FROM properties ORDER BY first_seen_at DESC LIMIT 10
   `,
   );
+  console.log('(colonnes « ciel » et « tags » = enrichissement SIMULÉ — cf. docs/A_REVOIR.md)');
   console.table(rows);
 
   const [total] = await withTenant(

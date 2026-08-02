@@ -1,5 +1,5 @@
 import postgres from 'postgres';
-import type { NormalizedProperty } from '@immo/core';
+import type { NormalizedProperty, PropertyEnrichment } from '@immo/core';
 
 // Le repo n'a besoin que de l'interface de REQUÊTE (tagged templates, sql(obj),
 // sql.json), commune au client complet et aux transactions — mais ni `Sql` ni
@@ -199,6 +199,75 @@ export async function getExistingHashes(
     WHERE source_id = ${sourceId} AND external_id IN ${sql(externalIds)}
   `;
   return new Map(rows.map((r) => [r.external_id, r.source_hash]));
+}
+
+/**
+ * Écrit les données d'enrichissement (géo + IA) sur un bien déjà inséré, et
+ * horodate `geo_enriched_at`/`ai_enriched_at`.
+ *
+ * Étape SÉPARÉE de l'upsert : l'enrichissement (potentiellement lent, appels
+ * externes) se fait HORS transaction d'écriture ; on ne réécrit que les colonnes
+ * concernées, sans toucher aux données source du bien. Seuls les champs fournis
+ * sont écrits — une source partielle laisse les autres colonnes intactes.
+ * À appeler dans un `withTenant(...)`.
+ */
+export async function updateEnrichment(
+  sql: Queryable,
+  id: string,
+  enrichment: PropertyEnrichment,
+): Promise<void> {
+  const row = enrichmentRow(sql, enrichment);
+
+  if (Object.keys(row).length === 0) {
+    await sql`
+      UPDATE properties SET geo_enriched_at = now(), ai_enriched_at = now() WHERE id = ${id}
+    `;
+    return;
+  }
+  await sql`
+    UPDATE properties
+    SET ${sql(row)}, geo_enriched_at = now(), ai_enriched_at = now()
+    WHERE id = ${id}
+  `;
+}
+
+/** Mappe l'enrichissement (camelCase) vers les colonnes SQL, champs fournis uniquement. */
+function enrichmentRow(sql: Queryable, e: PropertyEnrichment): Record<string, unknown> {
+  const row: Record<string, unknown> = {};
+  const set = (col: string, value: unknown): void => {
+    if (value !== undefined) row[col] = value;
+  };
+
+  set('dist_school_primary_m', e.distSchoolPrimaryM);
+  set('dist_school_nursery_m', e.distSchoolNurseryM);
+  set('dist_supermarket_m', e.distSupermarketM);
+  set('dist_pharmacy_m', e.distPharmacyM);
+  set('dist_park_m', e.distParkM);
+  set('dist_playground_m', e.distPlaygroundM);
+  set('dist_bus_m', e.distBusM);
+  set('dist_tram_m', e.distTramM);
+  set('dist_metro_m', e.distMetroM);
+  set('dist_train_m', e.distTrainM);
+  set('clear_sky_pct_year', e.clearSkyPctYear);
+  set('walkability_score', e.walkabilityScore);
+  set('noise_level_db', e.noiseLevelDb);
+  set('risk_flood', e.riskFlood);
+  set('risk_seismic', e.riskSeismic);
+  set('risk_industrial', e.riskIndustrial);
+  set('risk_radon', e.riskRadon);
+  set('tags_lifestyle', e.tagsLifestyle);
+  set('buyer_profiles', e.buyerProfiles);
+  set('highlights', e.highlights);
+  set('embedding_text', e.embeddingText);
+  set('description_quality_score', e.descriptionQualityScore);
+  set('ai_estimated_style', e.aiEstimatedStyle);
+  set('ai_renovation_potential', e.aiRenovationPotential);
+  set(
+    'ai_lifestyle_match',
+    e.aiLifestyleMatch === undefined ? undefined : sql.json(e.aiLifestyleMatch),
+  );
+
+  return row;
 }
 
 /** Lecture d'un bien par id (sous-ensemble de vérification). */

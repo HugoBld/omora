@@ -5,7 +5,12 @@ import type { NormalizedProperty } from '@immo/core';
 import { createDbClient, type DbClient } from '../../src/client.js';
 import { migrate } from '../../src/migrate.js';
 import { withTenant } from '../../src/tenant.js';
-import { getExistingHashes, getPropertyById, upsertProperty } from '../../src/properties.repo.js';
+import {
+  getExistingHashes,
+  getPropertyById,
+  updateEnrichment,
+  upsertProperty,
+} from '../../src/properties.repo.js';
 
 const MIGRATIONS_DIR = fileURLToPath(
   new URL('../../../../infrastructure/migrations', import.meta.url),
@@ -146,6 +151,49 @@ describe('properties.repo — upsert, source_hash, isolation (vrai Postgres sous
   it('getExistingHashes retourne une Map vide pour un lot vide (évite un IN () invalide)', async () => {
     const hashes = await withTenant(sql, AGENCY_A, (tx) => getExistingHashes(tx, SOURCE_A, []));
     expect(hashes.size).toBe(0);
+  });
+
+  it('updateEnrichment écrit les colonnes enrichies (géo + IA) et horodate', async () => {
+    const created = await withTenant(sql, AGENCY_A, (tx) =>
+      upsertProperty(tx, makeProperty({ externalId: 'ext-enr' })),
+    );
+    expect(created.status).toBe('created');
+    if (created.status !== 'created') return;
+
+    await withTenant(sql, AGENCY_A, (tx) =>
+      updateEnrichment(tx, created.id, {
+        distSchoolPrimaryM: 320,
+        clearSkyPctYear: 47.5,
+        riskFlood: true,
+        riskSeismic: 2,
+        tagsLifestyle: ['famille', 'jardin'],
+        buyerProfiles: ['family'],
+        aiLifestyleMatch: { famille: 0.9 },
+      }),
+    );
+
+    const [row] = await sql<
+      {
+        dist_school_primary_m: number | null;
+        clear_sky_pct_year: string | null;
+        risk_flood: boolean;
+        tags_lifestyle: string[] | null;
+        ai_lifestyle_match: unknown;
+        geo_enriched_at: Date | null;
+        ai_enriched_at: Date | null;
+      }[]
+    >`
+      SELECT dist_school_primary_m, clear_sky_pct_year, risk_flood, tags_lifestyle,
+             ai_lifestyle_match, geo_enriched_at, ai_enriched_at
+      FROM properties WHERE id = ${created.id}
+    `;
+    expect(row?.dist_school_primary_m).toBe(320);
+    expect(Number(row?.clear_sky_pct_year)).toBe(47.5);
+    expect(row?.risk_flood).toBe(true);
+    expect(row?.tags_lifestyle).toEqual(['famille', 'jardin']);
+    expect(row?.ai_lifestyle_match).toEqual({ famille: 0.9 });
+    expect(row?.geo_enriched_at).not.toBeNull();
+    expect(row?.ai_enriched_at).not.toBeNull();
   });
 
   it('isolation : l’agence A ne peut pas écrire un bien de l’agence B (RLS WITH CHECK)', async () => {

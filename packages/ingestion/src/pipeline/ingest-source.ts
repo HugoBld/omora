@@ -1,6 +1,13 @@
 import { normalizedPropertySchema, type RawPropertyPayload, type SourceAdapter } from '@immo/core';
-import { getExistingHashes, upsertProperty, withTenant, type DbClient } from '@immo/db';
+import {
+  getExistingHashes,
+  updateEnrichment,
+  upsertProperty,
+  withTenant,
+  type DbClient,
+} from '@immo/db';
 import { consoleLogger, type Logger } from '../logger.js';
+import type { Enricher } from '../enrichment/enricher.js';
 
 /**
  * Bilan d'un sync. Les champs correspondent aux colonnes de `ingestion_logs`,
@@ -34,6 +41,12 @@ export interface IngestSourceParams {
    * indépendant du transport (HTTP, fichier, webhook) et donc testable sans réseau.
    */
   pages: AsyncIterable<unknown[]>;
+  /**
+   * Enrichissement à appliquer aux biens créés ou mis à jour. Optionnel : sans
+   * lui, les biens sont ingérés bruts (utile en test). Un bien inchangé (gate
+   * source_hash) n'est jamais ré-enrichi.
+   */
+  enricher?: Enricher;
   logger?: Logger;
 }
 
@@ -53,7 +66,7 @@ export interface IngestSourceParams {
  *    branché (~95 % des biens sur un sync quotidien).
  */
 export async function ingestSource(params: IngestSourceParams): Promise<IngestionSummary> {
-  const { sql, agencyId, sourceId, adapter, pages } = params;
+  const { sql, agencyId, sourceId, adapter, pages, enricher } = params;
   const logger = params.logger ?? consoleLogger;
 
   const summary: IngestionSummary = {
@@ -108,6 +121,21 @@ export async function ingestSource(params: IngestSourceParams): Promise<Ingestio
         if (result.status === 'created') summary.totalCreated += 1;
         else if (result.status === 'updated') summary.totalUpdated += 1;
         else summary.totalSkipped += 1;
+
+        // Enrichissement des seuls biens nouveaux ou modifiés (un bien inchangé
+        // est déjà enrichi). Fait HORS de la transaction d'upsert : l'enrichissement
+        // réel appellera des API lentes, on ne tient pas une transaction ouverte.
+        if (enricher && result.status !== 'unchanged') {
+          try {
+            const enrichment = await enricher.enrich(parsed.data);
+            await withTenant(sql, agencyId, (tx) => updateEnrichment(tx, result.id, enrichment));
+          } catch (error) {
+            // Le bien est ingéré ; seul son enrichissement a échoué → on le signale
+            // sans le perdre ni le compter en erreur (il est bien en base).
+            const reason = error instanceof Error ? error.message : String(error);
+            logger.warn({ agencyId, sourceId, externalId, reason }, 'enrichissement échoué');
+          }
+        }
       } catch (error) {
         const reason = error instanceof Error ? error.message : String(error);
         recordError(summary, logger, { agencyId, sourceId, externalId }, reason);
